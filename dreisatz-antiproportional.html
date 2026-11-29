@@ -219,138 +219,119 @@ function hbogen(xa, xb, y0, side, lab, h, fs) {
   return `<path class="bo" d="M${xa},${y0} Q${f(c)} ${f(Bp)}"/>` +
     `<polygon class="ah" points="${f(E)} ${f([Bp[0] - uy * 11, Bp[1] + ux * 11])} ${f([Bp[0] + uy * 11, Bp[1] - ux * 11])}"/>` + tt(m, y0 + side * (h + 0.72 * fs), lab, 'op', fs);
 }
-// Eine Zeile im Blocksatz: Jedes Wort steht für sich, die Lücken werden gleichmäßig verteilt.
-// Die letzte Zeile eines Absatzes bleibt linksbündig. Unsichtbare Wörter halten ihren Platz.
-function zeile(x, y, l, b, F, letzte) {
-  const ws = l.map(([w]) => mw(w, F)), leer = mw('a a', F) - mw('aa', F);
-  const gap = letzte || l.length < 2 ? leer : (b - ws.reduce((a, c) => a + c, 0)) / (l.length - 1);
-  let xx = x, t = '';
-  l.forEach(([w, v], i) => { t += `<tspan x="${xx.toFixed(1)}"${v ? '' : ' visibility="hidden"'}>${w}</tspan>`; xx += ws[i] + gap; });
-  return `<text class="tm" style="font-size:${F}px" y="${y.toFixed(1)}" dominant-baseline="central">${t}</text>`;
+// ---------- Aufmachung wie in der Stunde zu antiproportionalen Zuordnungen ----------
+const W = 1200;
+const satz = (y, str, cls = 'tmh', F = 38) => tt(W / 2, y, str, cls, F);
+// Senkrechte Tabelle wie im Buch: g mit L, cw, T, hh, rh. Trifft p die Tabelle oder einen Bogen daneben?
+function tHit(g, n, p) {
+  const L = g.L, M = L + g.cw, R = M + g.cw, H = g.T + g.hh, row = Math.floor((p.y - H) / g.rh);
+  if (p.x >= L && p.x <= R) {
+    if (p.y >= g.T && p.y < H) return 'kopf';
+    return row >= 0 && row < n ? `z${row + 1}${p.x < M ? 'l' : 'r'}` : null;
+  }
+  if (p.y <= H || p.y >= H + n * g.rh) return null;
+  const seg = Math.min(n - 1, Math.max(1, Math.round((p.y - H) / g.rh)));
+  if (p.x < L && p.x > L - 170) return `b${seg}l`;
+  if (p.x > R && p.x < R + 170) return `b${seg}r`;
+  return null;
 }
+// Werte je Zeile [links, rechts]. Rechts steht ein Fragezeichen, solange links schon da ist. Die erste Zeile ist gegeben.
+const zeilen = werte => werte.map(([l, r], i) => [vis(`z${i + 1}l`) ? l : '', vis(`z${i + 1}r`) ? r : vis(`z${i + 1}l`) && i ? '?' : '']);
+const KP = [['Anzahl der', 'Pferde'], ['Zeit', 'in Tagen']];
 
 // ---------- Folie 1: Leonies Reitstall (Buch S. 46) ----------
-const W1 = 1150, H1 = 560;
-// Ein Pferd von der Seite, Fußpunkt (x, y), etwa 60 breit und 80 hoch
+// Ein Pferd von der Seite, Fußpunkt (x, y), etwa 56 breit und 70 hoch
 function pferd(x, y) {
-  return `<g transform="translate(${x},${y}) scale(0.8)"><g class="fig"><ellipse cx="34" cy="-54" rx="31" ry="14"/>` +
+  return `<g transform="translate(${x},${y}) scale(0.72)"><g class="fig"><ellipse cx="34" cy="-54" rx="31" ry="14"/>` +
     `<path d="M50,-62 L63,-94 L75,-90 L66,-52 Z"/><path d="M61,-98 L87,-76 L81,-68 L58,-86 Z"/><path d="M63,-95 L66,-108 L71,-95 Z"/></g>` +
     [11, 20, 49, 58].map(a => `<line class="stl" x1="${a}" y1="-46" x2="${a}" y2="-3"/>`).join('') +
     `<path class="stl" fill="none" d="M5,-60 Q-9,-46 -4,-22"/></g>`;
 }
-// Eine Reihe Pferde mit Anzahl links und Zeit rechts
-function reihe(y, n, tage) {
-  let s = tt(20, y - 36, `${n} Pferde`, 'fr', 38, 'start');
-  for (let i = 0; i < n; i++) s += pferd(226 + i * 64, y);
-  return s + tt(1130, y - 36, tage, 'fb', 38, 'end');
+// Eine Herde mit sp Pferden je Reihe, mittig bei mx, unterste Reihe bei 250. Darunter Anzahl und Zeit.
+function herde(mx, n, sp, tage) {
+  let s = '';
+  const z = Math.ceil(n / sp);
+  for (let i = 0; i < n; i++) { const r = Math.floor(i / sp), c = i % sp; s += pferd(mx + (c - (sp - 1) / 2) * 66 - 30, 250 - (z - 1 - r) * 64); }
+  return s + tt(mx, 296, `${n} Pferde`, 'fr', 38) + tt(mx, 344, tage, tage[0] === '?' ? 'fq' : 'fb', 38);
 }
 function stallFig() {
-  let s = reihe(108, 6, '10 Tage');
-  if (vis('zwoelf')) s += reihe(222, 12, '5 Tage');
-  if (vis('zuo')) s += `<text style="font:600 38px system-ui,sans-serif" x="${W1 / 2}" y="300" text-anchor="middle" dominant-baseline="central"><tspan style="fill:var(--cr)">Anzahl der Pferde</tspan><tspan style="fill:var(--fg)"> → </tspan><tspan style="fill:var(--c1)">Zeit (in Tagen)</tspan></text>`;
-  if (vis('halb')) s += tt(W1 / 2, 384, 'Für doppelt so viele Pferde reicht das Futter', 'tmh', 36) + tt(W1 / 2, 430, 'nur halb so lang.', 'tmh', 36);
-  if (vis('anti')) s += tt(W1 / 2, 516, 'Die Zuordnung ist antiproportional.', 'tx', 42);
+  const z = (k, v) => vis(k) ? v : '?';
+  let s = herde(200, 3, 3, z('v3', '20') + ' Tage') + herde(600, 6, 3, '10 Tage') + herde(1000, 12, 4, z('v12', '5') + ' Tage');
+  if (vis('halb')) s += satz(422, 'Für doppelt so viele Pferde reicht') + satz(470, 'das Futter nur halb so lang.');
+  if (vis('anti')) s += satz(546, 'Die Zuordnung ist antiproportional.', 'tx', 40);
   return s;
 }
-const stallHit = p => p.y < 140 ? null : p.y < 260 ? 'zwoelf' : p.y < 340 ? 'zuo' : p.y < 470 ? 'halb' : 'anti';
+const stallHit = p => p.y > 505 ? 'anti' : p.y > 380 ? 'halb' : p.x < 400 ? 'v3' : p.x > 800 ? 'v12' : null;
 
-// ---------- Folie 2 und 3: Zweisatz und Dreisatz wie im Buch ----------
-// Rechts die Tabelle, links der Kasten mit den Sätzen aus dem Buch. Beide wachsen auf breiten Bildschirmen mit.
-const W7 = 1150, H7 = 672, KP = [['Anzahl der', 'Pferde'], ['Zeit', 'in Tagen']];
-let GT = null;   // Lage der Tabelle für das Antippen, von satzFig gesetzt
-// werte: je Zeile [links, rechts]. boegen: [Teil, Zeile, Seite, Text]. saetze: [sichtbar, [[Satz, sichtbar], ...]]
-function satzFig(werte, boegen, saetze) {
-  const M = 20, sw = sichtbar(W7, H7), x0 = (W7 - sw) / 2 + M, x1 = x0 + sw - 2 * M, n = werte.length;
-  const g = Math.min(1.6, 1.1 + 0.45 * (sw - W7) / 560), r = n === 2 ? 1.3 : 1;
-  const G = { cw: 183 * g, hh: 80 * g, rh: 100 * g * r, fk: 26 * g, fw: 44 * g * (n === 2 ? 1.15 : 1), fb: 32 * g, a: 32 * g * r, n };
-  G.m = 23 + G.a + 1.4 * G.fb; G.L = x1 - G.m - 2 * G.cw; G.T = (H7 - G.hh - n * G.rh) / 2; GT = G;
-  const bx = x0, bw = G.L - G.m - 22 - bx;
-  const sp = 1.22, hoehe = (Z, F) => (2.24 + sp * (Z.reduce((m, z) => m + z[1].length, 0) - 1) + 0.45 * (Z.length - 1)) * F;
-  // Schrift so groß, wie alle Sätze im Kasten Platz haben. Noch nicht aufgedeckte Wörter sind unsichtbar, der Kasten bleibt gleich groß.
-  let F = 44, Z;
-  for (; F > 20; F--) { Z = saetze.map(([on, st]) => [on, umbruch(st, F, bw - 2.6 * F)]); if (hoehe(Z, F) <= H7 - 2 * M) break; }
-  let s = '';
-  if (saetze[0][0]) {
-    const h = hoehe(Z, F), y0 = (H7 - h) / 2;
-    let y = y0 + 0.62 * F + F / 2, t = '';
-    Z.forEach(([on, ls], i) => {
-      if (i) y += 0.45 * F;
-      t += tt(bx + 0.625 * F, y, `${i + 1}.`, 'tmh', F, 'start').replace('<text', on ? '<text' : '<text visibility="hidden"');
-      ls.forEach(l => { t += zeile(bx + 1.875 * F, y, l, bw - 2.6 * F, F, true); y += sp * F; });
-    });
-    s += `<rect class="merkbox" x="${bx.toFixed(1)}" y="${y0.toFixed(0)}" width="${bw.toFixed(1)}" height="${h.toFixed(0)}" rx="14"/>` + t;
-  }
-  // Jede Zahl für sich. Rechts steht ein Fragezeichen, solange links schon da ist und rechts noch nicht. Die erste Zeile ist gegeben.
-  const rows = werte.map(([l, r], i) => {
-    const kl = `z${i + 1}l`, kr = `z${i + 1}r`;
-    return [vis(kl) ? l : '', vis(kr) ? r : vis(kl) && i ? '?' : ''];
-  });
-  s += tab(G, rows, vis('kopf') && KP);
-  boegen.forEach(([k, i, side, lab]) => { if (vis(k)) s += tbogen(G, i, side, lab); });
-  return s;
-}
-function satzHit(p) {
-  const G = GT, L = G.L, M = L + G.cw, R = M + G.cw, H = G.T + G.hh, row = Math.floor((p.y - H) / G.rh);
-  if (p.x >= L && p.x <= R) {
-    if (p.y >= G.T && p.y < H) return 'kopf';
-    return row >= 0 && row < G.n ? `z${row + 1}${p.x < M ? 'l' : 'r'}` : null;
-  }
-  if (p.y <= H || p.y >= H + G.n * G.rh) return null;
-  const seg = Math.min(G.n - 1, Math.max(1, Math.round((p.y - H) / G.rh)));
-  if (p.x < L && p.x > L - G.m) return `b${seg}l`;
-  if (p.x > R && p.x < R + G.m + 20) return `b${seg}r`;
-  return null;
-}
-// Werte mit dem Zweisatz berechnen: 24 Pferde. Sätze im Wortlaut des Buchs.
+// ---------- Folie 2: Werte mit dem Zweisatz berechnen ----------
+const G2 = { L: 370, cw: 230, T: 16, hh: 104, rh: 116, fk: 34, fw: 56, fb: 38, a: 40 };
 function zweiFig() {
-  const werte = ['z1l', 'z1r', 'z2l'].some(vis), k1 = vis('kopf') || werte, k2 = ['b1l', 'b1r'].some(vis);
-  return satzFig([['6', '10'], ['24', '2,5']], [['b1l', 0, -1, '· 4'], ['b1r', 0, 1, ': 4']], [
-    [k1, [['Zeichne und beschrifte eine Tabelle.', k1], ['Trage die drei Werte ein, die du kennst.', werte]]],
-    [k2, [['Mit welcher Rechnung kommst du vom oberen Wert zum unteren Wert: mal oder geteilt?', k2],
-      ['Rechne auf der anderen Seite umgekehrt: aus mal wird geteilt, aus geteilt wird mal.', vis('b1r')]]]]);
+  let s = tab(G2, zeilen([['6', '10'], ['24', '2,5']]), vis('kopf') && KP);
+  if (vis('b1l')) s += tbogen(G2, 0, -1, '· 4');
+  if (vis('b1r')) s += tbogen(G2, 0, 1, ': 4');
+  if (vis('um')) s += satz(424, 'Rechne auf der anderen Seite umgekehrt:') + satz(472, 'Aus mal wird geteilt, aus geteilt wird mal.');
+  if (vis('ant')) s += satz(548, 'Für 24 Pferde reicht das Futter 2,5 Tage.', 'tx', 40);
+  return s;
 }
-// Werte mit dem Dreisatz berechnen: 5 Pferde. Sätze im Wortlaut des Buchs.
-function dreiFig() {
-  const werte = ['z1l', 'z1r', 'z3l'].some(vis), k1 = vis('kopf') || werte, k2 = ['b1l', 'b1r'].some(vis), k3 = ['b2l', 'b2r'].some(vis);
-  return satzFig([['6', '10'], ['1', '60'], ['5', '12']],
-    [['b1l', 0, -1, ': 6'], ['b1r', 0, 1, '· 6'], ['b2l', 1, -1, '· 5'], ['b2r', 1, 1, ': 5']], [
-    [k1, [['Zeichne und beschrifte eine Tabelle.', k1], ['Trage die drei Werte ein, die du kennst.', werte], ['Trage in der mittleren Zeile eine 1 ein.', vis('z2l')]]],
-    [k2, [['Mit welcher Rechnung kommst du vom oberen Wert zur 1: mal oder geteilt?', k2], ['Rechne auf der anderen Seite umgekehrt.', vis('b1r')]]],
-    [k3, [['Mit welcher Rechnung kommst du von der 1 zum unteren Wert: mal oder geteilt?', k3], ['Rechne auf der anderen Seite umgekehrt.', vis('b2r')]]]]);
-}
+const zweiHit = p => p.y > 508 ? 'ant' : p.y > 390 ? 'um' : tHit(G2, 2, p);
 
-// ---------- Letzte Folie: der Dreisatz als großer Merkkasten im Wortlaut des Buchs ----------
-const W5 = 1045, H5 = 717;
+// ---------- Folie 3: Werte mit dem Dreisatz berechnen ----------
+const G3 = { L: 370, cw: 230, T: 16, hh: 104, rh: 100, fk: 34, fw: 56, fb: 38, a: 38 };
+function dreiFig() {
+  let s = tab(G3, zeilen([['6', '10'], ['1', '60'], ['5', '12']]), vis('kopf') && KP);
+  if (vis('b1l')) s += tbogen(G3, 0, -1, ': 6');
+  if (vis('b1r')) s += tbogen(G3, 0, 1, '· 6');
+  if (vis('b2l')) s += tbogen(G3, 1, -1, '· 5');
+  if (vis('b2r')) s += tbogen(G3, 1, 1, ': 5');
+  if (vis('um')) s += satz(484, 'Rechne auf der anderen Seite umgekehrt.');
+  if (vis('ant')) s += satz(556, 'Für 5 Pferde reicht das Futter 12 Tage.', 'tx', 40);
+  return s;
+}
+const dreiHit = p => p.y > 518 ? 'ant' : p.y > 446 ? 'um' : tHit(G3, 3, p);
+
+// ---------- Folie 4: Dreisatz bei proportionalen und antiproportionalen Zuordnungen ----------
+const GL = { L: 130, cw: 170, T: 70, hh: 92, rh: 92, fk: 30, fw: 50, fb: 34, a: 34 };
+const GR = { L: 730, cw: 170, T: 70, hh: 92, rh: 92, fk: 30, fw: 50, fb: 34, a: 34 };
+function vglFig() {
+  let s = tt(GL.L + GL.cw, 26, 'proportional', 'tx', 40) + tt(GR.L + GR.cw, 26, 'antiproportional', 'tx', 40);
+  s += tab(GL, [['2', '26'], ['1', '13'], ['5', '65']], [['Anzahl der', 'T-Shirts'], ['Preis', 'in €']]) +
+    tbogen(GL, 0, -1, ': 2') + tbogen(GL, 0, 1, ': 2') + tbogen(GL, 1, -1, '· 5') + tbogen(GL, 1, 1, '· 5');
+  s += tab(GR, [['6', '10'], ['1', '60'], ['5', '12']], KP);
+  if (vis('rb')) s += tbogen(GR, 0, -1, ': 6') + tbogen(GR, 0, 1, '· 6') + tbogen(GR, 1, -1, '· 5') + tbogen(GR, 1, 1, ': 5');
+  s += tt(GL.L + GL.cw, 490, 'Auf der anderen Seite', 'tmh', 36) + tt(GL.L + GL.cw, 536, 'rechnest du genauso.', 'tmh', 36);
+  if (vis('rs')) s += tt(GR.L + GR.cw, 490, 'Auf der anderen Seite', 'tmh', 36) + tt(GR.L + GR.cw, 536, 'rechnest du umgekehrt.', 'tmh', 36);
+  return s;
+}
+const vglHit = p => p.x < 600 ? null : p.y > 450 ? 'rs' : 'rb';
+
+// ---------- Folie 5: Merkkasten im Wortlaut des Buchs ----------
+const HM = 644;
 function merkFig() {
-  // Ringsherum etwas Rand. Jede Regel ist ein Absatz im Blocksatz. Die Schrift wird so groß, dass der Text den Kasten füllt.
-  const M = 24, sw = sichtbar(W5, H5), BW = sw - 2 * M, BH = H5 - 2 * M, TI = 'Dreisatz bei antiproportionalen Zuordnungen';
-  const S = [['Zeichne und beschrifte eine Tabelle.', 'Trage die drei Werte ein, die du kennst.', 'Trage in der mittleren Zeile eine 1 ein.'],
+  const F = 38, x0 = 52, S = [['Zeichne und beschrifte eine Tabelle.', 'Trage die drei Werte ein, die du kennst.', 'Trage in der mittleren Zeile eine 1 ein.'],
     ['Mit welcher Rechnung kommst du vom oberen Wert zur 1: mal oder geteilt?', 'Rechne auf der anderen Seite umgekehrt.'],
     ['Mit welcher Rechnung kommst du von der 1 zum unteren Wert: mal oder geteilt?', 'Rechne auf der anderen Seite umgekehrt.']];
-  const lay = F => { const Z = S.map(r => umbruch(r.map(t => [t, true]), F, BW - 2.67 * F)); return [Z, (3.33 + 1.36 * (Z.flat().length - 1) + 0.5 * (Z.length - 1) + 0.95) * F]; };
-  let F = 90, Z, h;
-  for (; F > 20; F -= 0.5) { [Z, h] = lay(F); if (h <= BH && mw(TI, 1.2 * F) <= BW - 1.56 * F) break; }
-  // Etwas kleiner als der größtmögliche Wert
-  F *= 0.88; [Z, h] = lay(F);
-  const bx = (W5 - sw) / 2 + M, by = (H5 - h) / 2;
-  let s = `<rect class="merkbox" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${BW.toFixed(1)}" height="${h.toFixed(1)}" rx="16"/>` +
-    tt(bx + 0.78 * F, by + 1.33 * F, TI, 'tmh', 1.2 * F, 'start');
-  let y = by + 3.33 * F;
+  const Z = S.map(st => umbruch(st.map(t => [t, true]), F, 1150 - x0 - 52 - 24).map(l => l.map(w => w[0]).join(' ')));
+  // Der Kasten sitzt senkrecht in der Mitte
+  const h = 120 + Z.flat().length * 52 + 2 * 22 + 8, by = (HM - h) / 2;
+  let s = `<rect class="merkbox" x="20" y="${by}" width="1160" height="${h}" rx="16"/>` + tt(x0, by + 58, 'Dreisatz bei antiproportionalen Zuordnungen', 'tmh', 50, 'start');
+  let y = by + 136;
   Z.forEach((ls, i) => {
-    if (i) y += 0.5 * F;
-    s += tt(bx + 0.78 * F, y, `${i + 1}.`, 'tm', F, 'start');
-    ls.forEach((l, j) => { s += zeile(bx + 1.89 * F, y, l, BW - 2.67 * F, F, j === ls.length - 1); y += 1.36 * F; });
+    if (i) y += 22;
+    s += tt(x0, y, `${i + 1}.`, 'tm', F, 'start');
+    ls.forEach(l => { s += tt(x0 + 52, y, l, 'tm', F, 'start'); y += 52; });
   });
   return s;
 }
 
 const STEPS = [
-  { t: 'Leonies Reitstall', vb: [W1, H1], seq: 1, parts: ['zwoelf', 'zuo', 'halb', 'anti'], hit: stallHit, fig: stallFig },
-  { t: 'Werte mit dem Zweisatz berechnen', vb: [W7, H7], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z2l', 'b1l', 'b1r', 'z2r'], hit: satzHit, fig: zweiFig,
-    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie viele Tage reicht das Futter für ${KB('24 Pferde')}?` },
-  { t: 'Werte mit dem Dreisatz berechnen', vb: [W7, H7], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z3l', 'z2l', 'b1l', 'b1r', 'z2r', 'b2l', 'b2r', 'z3r'], hit: satzHit, fig: dreiFig,
-    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie viele Tage reicht das Futter für ${KB('5 Pferde')}?` },
-  { t: 'Dreisatz bei antiproportionalen Zuordnungen', noT: 1, vb: [W5, H5], fig: merkFig }
+  { t: 'Leonies Reitstall', vb: [W, 580], seq: 1, parts: ['v12', 'v3', 'halb', 'anti'], hit: stallHit, fig: stallFig,
+    txt: () => `Die Futterkammer ist voll. Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}.` },
+  { t: 'Werte mit dem Zweisatz berechnen', vb: [W, 586], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z2l', 'b1l', 'b1r', 'um', 'z2r', 'ant'], hit: zweiHit, fig: zweiFig,
+    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie lange reicht es für ${KB('24 Pferde')}?` },
+  { t: 'Werte mit dem Dreisatz berechnen', vb: [W, 594], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z3l', 'z2l', 'b1l', 'b1r', 'z2r', 'b2l', 'b2r', 'z3r', 'um', 'ant'], hit: dreiHit, fig: dreiFig,
+    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie lange reicht es für ${KB('5 Pferde')}?` },
+  { t: 'Proportional und antiproportional', vb: [W, 566], seq: 1, parts: ['rb', 'rs'], hit: vglHit, fig: vglFig },
+  { t: 'Dreisatz bei antiproportionalen Zuordnungen', noT: 1, vb: [W, HM], fig: merkFig }
 ];
 
 // ---------- Ablauf ----------
