@@ -5,7 +5,7 @@
 \usepackage[a4paper,landscape,top=12.7mm,bottom=7.5mm,left=12.7mm,right=12.7mm]{geometry}
 \usepackage{fontspec}
 \usepackage[table]{xcolor}
-\usepackage{array,multirow,graphicx,enumitem}
+\usepackage{array,multirow,graphicx,enumitem,hhline}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,bending}
 \pagestyle{empty}
@@ -20,16 +20,19 @@
 \newcommand\mittel{\fontsize{10}{12}\selectfont}
 \newcommand\klein{\fontsize{9}{11}\selectfont}
 \definecolor{grau}{HTML}{BFBFBF}
-\definecolor{titel}{HTML}{A6A6A6}
+\definecolor{titel}{HTML}{BFBFBF}
+\definecolor{gruen}{HTML}{1EDC3C}
+\definecolor{gelb}{HTML}{E6C841}
+\definecolor{rot}{HTML}{D00E1D}
 \definecolor{kopf}{HTML}{E2E2E2}
 \definecolor{feld}{HTML}{D4D4D4}
 
 % Smileys für die Selbsteinschätzung
-\newcommand\gesicht[1]{\tikz[baseline=-0.7ex,line width=0.7pt]{\draw (0,0) circle (2.4mm);
-  \fill (-0.85mm,0.75mm) circle (0.32mm); \fill (0.85mm,0.75mm) circle (0.32mm); #1}}
-\newcommand\froh{\gesicht{\draw (-1.3mm,-0.5mm) .. controls (-0.6mm,-1.6mm) and (0.6mm,-1.6mm) .. (1.3mm,-0.5mm);}}
-\newcommand\mittelgut{\gesicht{\draw (-1.2mm,-1mm) -- (1.2mm,-1mm);}}
-\newcommand\traurig{\gesicht{\draw (-1.3mm,-1.5mm) .. controls (-0.6mm,-0.4mm) and (0.6mm,-0.4mm) .. (1.3mm,-1.5mm);}}
+\newcommand\gesicht[2]{\tikz[baseline=-0.7ex,line width=0.8pt,draw=#1,fill=#1]{\draw (0,0) circle (2.4mm);
+  \fill (-0.85mm,0.75mm) circle (0.32mm); \fill (0.85mm,0.75mm) circle (0.32mm); #2}}
+\newcommand\froh{\gesicht{gruen}{\draw (-1.3mm,-0.5mm) .. controls (-0.6mm,-1.6mm) and (0.6mm,-1.6mm) .. (1.3mm,-0.5mm);}}
+\newcommand\mittelgut{\gesicht{gelb}{\draw (-1.2mm,-1mm) -- (1.2mm,-1mm);}}
+\newcommand\traurig{\gesicht{rot}{\draw (-1.3mm,-1.5mm) .. controls (-0.6mm,-0.4mm) and (0.6mm,-0.4mm) .. (1.3mm,-1.5mm);}}
 
 % Spalten: Ich kann (grau), Beispielaufgaben, drei Smiley-Spalten, Erklärungen im Buch
 \setlength{\tabcolsep}{1.6mm}
@@ -119,8 +122,9 @@
 % Seite 1: proportionale Zuordnungen
 \begin{tabular}{|I|B|S|S|S|E|}
 \hline
-\cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{3.49cm}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\ \cline{3-5}
-\cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule{0pt}{6.5mm}\froh & \cellcolor{grau}\mittelgut & \cellcolor{grau}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hline
+\cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{\dimexpr2.85cm+4\tabcolsep+2\arrayrulewidth\relax}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\
+\hhline{|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|---|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|}
+\cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\froh & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\mittelgut & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hline
 … entscheiden und begründen, ob eine Zuordnung proportional ist.
  & \zelle{4.8cm}{Begründe: Die Zuordnung ist proportional, weil …\par\smallskip
    a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}\par\smallskip
