@@ -1,5 +1,5 @@
 // Eigener Cache-Präfix, damit andere Werkzeuge unter derselben Adresse unberührt bleiben.
-const CACHE = 'plenum7-a64d711a';
+const CACHE = 'plenum7-1c942b43';
 // Alles, was beim ersten Aufruf in den Speicher kommt.
 const FILES = [
   './',
@@ -11,6 +11,7 @@ const FILES = [
   './ab/ab-zweisatz.pdf',
   './ab/ab-zweisatz.svg',
   './antiproportional.html',
+  './dreisatz-antiproportional.html',
   './dreisatz-wiederholen.html',
   './dreisatz.html',
   './icon-180.png',
