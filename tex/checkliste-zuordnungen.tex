@@ -112,7 +112,7 @@
 \fbox{\parbox[t][1.15cm][t]{4.3cm}{\vspace{0.5mm}\hspace{1mm}Termin Klassenarbeit}}\end{minipage}
 
 \vspace{1mm}
-\begin{minipage}[t]{22.3cm}\raggedright
+\begin{minipage}[t]{23cm}\raggedright
 \hspace*{2.3cm}Diese Tabelle hilft dir einzuschätzen, wie gut du die Inhalte dieser Unterrichtsreihe verstanden hast.
 
 \vspace{2.5mm}
@@ -127,33 +127,7 @@
 \centering Wenn du alles erledigt hast, dann bist du bestimmt fit für die Arbeit.
 \end{minipage}%
 \hfill
-\begin{minipage}[t]{4.2cm}\vspace{-3mm}\raggedleft
-\begin{tikzpicture}[x=1mm,y=1mm,line width=1.1pt,line cap=round,line join=round]
-  \useasboundingbox (0,0) rectangle (42,34); \clip (0,0) rectangle (42,34);
-  % Wiese: Hügel und Grasbüschel aus runden Halmen, grob zum Ausmalen
-  \foreach \x/\h/\d in {4/8/-2,9/11/0,28/9/0,34/12/1,39/8/-2} {
-    \foreach \o/\k/\n in {-2.2/0.7/-1.5, 0/1/0.3, 2.2/0.75/1.8} {
-      \draw[fill=white] (\x+\o-1.1,\d) .. controls (\x+\o-1.3,\d+\h*\k*0.5) and (\x+\o+\n-0.6,\d+\h*\k*0.9) .. (\x+\o+\n,\d+\h*\k+1)
-        .. controls (\x+\o+\n+0.2,\d+\h*\k*0.85) and (\x+\o+1.3,\d+\h*\k*0.5) .. (\x+\o+1.1,\d) -- cycle;}}
-  % Blume aus der Vorlage
-  \node[anchor=south,inner sep=0pt,rotate=-23.3] at (15,1.5) {\includegraphics[height=26mm]{checkliste-blume.png}};
-  % Hügel zuletzt, deckt die Halmansätze ab
-  \draw[fill=white] (-2,-1) .. controls (10,6) and (32,6) .. (44,-1);
-  % Flugbahn der Biene
-  \draw[line width=0.6pt,dash pattern=on 1.2pt off 1pt] (32,16) .. controls (28,22) and (36,25) .. (35,20) .. controls (34.5,17) and (31,18) .. (33,21);
-  % glückliche Biene
-  \begin{scope}[shift={(35.5,27)},scale=1.1]
-    \draw[fill=white] (-1.5,2.2) ellipse (2.2 and 1.3);
-    \draw[fill=white] (1.5,2.2) ellipse (2.2 and 1.3);
-    \draw[fill=white,rotate=-10] (0,0) ellipse (3.8 and 2.4);
-    \draw[rotate=-10] (-1.3,-2.1) -- (-1.3,2.1) (0.2,-2.4) -- (0.2,2.4) (1.7,-2.0) -- (1.7,2.0);
-    \draw[fill=white] (-4.2,0.6) circle (1.6);
-    \fill (-4.7,0.9) circle (0.25);
-    \draw[line width=0.7pt] (-5.1,-0.1) .. controls (-4.6,-0.6) .. (-4.0,-0.2);
-    \draw (-4.8,2.0) .. controls (-5.4,3.0) .. (-6.0,3.2) (-4.0,2.1) .. controls (-4.0,3.2) .. (-4.4,3.6);
-  \end{scope}
-\end{tikzpicture}
-\end{minipage}
+\begin{minipage}[t]{3.6cm}\vspace{-1mm}\centering\includegraphics[height=3.1cm,angle=-23.3]{checkliste-blume.png}\end{minipage}
 
 \vspace{1.5mm}
 % Seite 1: proportionale Zuordnungen
