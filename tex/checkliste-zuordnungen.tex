@@ -82,22 +82,21 @@
   \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=center] at ({0.5*#4},{-0.5*#1}) {#5};
   \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=center] at ({1.5*#4},{-0.5*#1}) {#6};
   \end{scope}}
-% graues Feld in Zeile #3 (ab 1) rechts in einer \stab bei (#1,#2) mit Spaltenbreite #4 (Kopf 0,9 cm)
-\newcommand\stabgrau[4]{\fill[feld] ({#1+#4},{#2-0.9-(#3-1)*0.55}) rectangle ({#1+2*#4},{#2-0.9-#3*0.55});}
+% graues Feld in Zeile #4 (ab 1) rechts in einer \stab bei (#2,#3) mit Spaltenbreite #5, Kopfhöhe optional (0,65 cm)
+\newcommand\stabgrau[5][0.65]{\fill[feld] ({#2+#5},{#3-#1-(#4-1)*0.55}) rectangle ({#2+2*#5},{#3-#1-#4*0.55});}
 
-% Waagerechte Wertetabelle, obere linke Ecke (#1,#2): \qtab{x}{y}{Kopfbreite}{Zellbreite}{Kopf oben}{Kopf unten}{oben/unten, ...}
-% Zeilen 0,65 cm
-\newcommand\qtab[7]{\begin{scope}[shift={(#1,#2)}]
-  \fill[kopf] (0,0) rectangle (#3,-1.3);
-  \foreach \o/\u [count=\i] in {#7} {
-    \node at ({#3+(\i-0.5)*#4},-0.325) {\o};
-    \node at ({#3+(\i-0.5)*#4},-0.975) {\u};
+% Waagerechte Wertetabelle, obere linke Ecke (#2,#3): \qtab[Zeilenhöhe]{x}{y}{Kopfbreite}{Zellbreite}{Kopf oben}{Kopf unten}{oben/unten, ...}
+\newcommand\qtab[8][0.65]{\begin{scope}[shift={(#2,#3)}]
+  \fill[kopf] (0,0) rectangle (#4,{-2*#1});
+  \foreach \o/\u [count=\i] in {#8} {
+    \node at ({#4+(\i-0.5)*#5},{-0.5*#1}) {\o};
+    \node at ({#4+(\i-0.5)*#5},{-1.5*#1}) {\u};
     \xdef\n{\i}}
-  \draw (0,0) rectangle ({#3+\n*#4},-1.3);
-  \draw (0,-0.65) -- ({#3+\n*#4},-0.65);
-  \foreach \k in {0,...,\n} \draw ({#3+\k*#4},0) -- ({#3+\k*#4},-1.3);
-  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (0.12,-0.325) {#5};
-  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (0.12,-0.975) {#6};
+  \draw (0,0) rectangle ({#4+\n*#5},{-2*#1});
+  \draw (0,-#1) -- ({#4+\n*#5},-#1);
+  \foreach \k in {0,...,\n} \draw ({#4+\k*#5},0) -- ({#4+\k*#5},{-2*#1});
+  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=left] at (0.1,{-0.5*#1}) {#6};
+  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=left] at (0.1,{-1.5*#1}) {#7};
   \end{scope}}
 
 \newcommand\buch[1]{\textbf{#1}}
@@ -137,19 +136,18 @@
 \cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{\dimexpr2.85cm+4\tabcolsep+2\arrayrulewidth\relax}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\
 \hhline{|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|---|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|}
 \cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\froh & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\mittelgut & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hhline{------}
-\zeile{4.6}{… entscheiden und begründen, ob eine Zuordnung proportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist proportional, weil …}
-   \auftrag[0.7]{0}{3.0}{a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}}
-   \auftrag[0.7]{3.23}{1}{b)}\koord{3.85}{-3.5}{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}
-   \auftrag[0.7]{6.47}{1}{c)}\stab[1.15]{6.585}{-1.12}{1.5}{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}}
+\zeile{4.3}{… entscheiden und begründen, ob eine Zuordnung proportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist proportional, weil …}
+   \auftrag[0.62]{0}{9.4}{a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}}
+   \auftrag[1.15]{0}{1}{b)}\koord{0.9}{-3.55}{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}
+   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.95]{4.75}{-1.3}{1.95}{0.7}{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}}
  {\buch{Buch S. 34}}
 \zeile{3.4}{… fehlende Werte für eine proportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine proportionale Zuordnung.}
    \qtab{0.35}{-1.35}{3.5}{1.1}{Anzahl der T-Shirts}{Preis (in €)}{1/8, 2/, 3/, 4/, 5/40}
    \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-1.27) arc[start angle=160,end angle=20,x radius=0.53,y radius=0.32];
    \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-2.73) arc[start angle=200,end angle=340,x radius=0.53,y radius=0.32];}
  {\buch{Buch S. 34}}
-\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.}{\trenn{5.2}{3.2}
-   \auftrag{0}{4.85}{Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.}
-   \stabgrau{5.35}{-0.6}{2}{2.1}\stab{5.35}{-0.6}{2.1}{Anzahl der Hefte}{Preis (in €)}{2/6, 1/}}
+\zeile{3.6}{… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.}
+   \stabgrau{2.35}{-1.3}{2}{2.5}\stab[0.65]{2.35}{-1.3}{2.5}{Anzahl der Hefte}{Preis (in €)}{2/6, 1/}}
  {\buch{Buch S. 38 und S. 240}}
 \end{tabular}
 
@@ -157,17 +155,16 @@
 % Seite 2: antiproportionale Zuordnungen
 \begin{tabular}{|I|B|S|S|S|E|}
 \hline
-\zeile{4.6}{… entscheiden und begründen, ob eine Zuordnung antiproportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist antiproportional, weil …}
-   \auftrag[0.7]{0}{3.0}{a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}}
-   \auftrag[0.7]{3.23}{1}{b)}\koord{3.85}{-3.5}{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}
-   \auftrag[0.7]{6.47}{1}{c)}\stab[1.15]{6.585}{-1.12}{1.5}{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}}
+\zeile{4.3}{… entscheiden und begründen, ob eine Zuordnung antiproportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist antiproportional, weil …}
+   \auftrag[0.62]{0}{9.4}{a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}}
+   \auftrag[1.15]{0}{1}{b)}\koord{0.9}{-3.55}{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}
+   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.95]{4.75}{-1.3}{1.95}{0.7}{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}}
  {\buch{Buch S. 42}}
 \zeile{3.0}{… fehlende Werte für eine antiproportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine antiproportionale Zuordnung.}
    \qtab{0.9}{-1.15}{3.5}{1.1}{Anzahl der Maschinen}{Zeit (in h)}{1/36, 2/, 3/, 4/}}
  {\buch{Buch S. 42}}
-\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.}{\trenn{5.2}{3.2}
-   \auftrag{0}{4.85}{Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:}
-   \stabgrau{5.35}{-0.875}{1}{2.1}\stab{5.35}{-0.875}{2.1}{Anzahl der Arbeiter}{Zeit (in h)}{3/}}
+\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:}
+   \stabgrau{2.35}{-1.3}{1}{2.5}\stab[0.65]{2.35}{-1.3}{2.5}{Anzahl der Arbeiter}{Zeit (in h)}{3/}}
  {\buch{Buch S. 46 und S. 240}}
 \end{tabular}
 
