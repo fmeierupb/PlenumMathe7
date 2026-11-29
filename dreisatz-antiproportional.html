@@ -247,23 +247,23 @@ function pferd(x, y) {
     [11, 20, 49, 58].map(a => `<line class="stl" x1="${a}" y1="-46" x2="${a}" y2="-3"/>`).join('') +
     `<path class="stl" fill="none" d="M5,-60 Q-9,-46 -4,-22"/></g>`;
 }
-// Eine Herde mit sp Pferden je Reihe, mittig bei mx, unterste Reihe bei 310. Darunter Anzahl und Zeit.
+// Eine Herde mit sp Pferden je Reihe, mittig bei mx, unterste Reihe bei 340. Darunter Anzahl und Zeit.
 function herde(mx, n, sp, tage) {
   let s = '';
   const z = Math.ceil(n / sp);
-  for (let i = 0; i < n; i++) { const r = Math.floor(i / sp), c = i % sp; s += pferd(mx + (c - (sp - 1) / 2) * 66 - 30, 310 - (z - 1 - r) * 64); }
-  return s + tt(mx, 356, `${n} Pferde`, 'fr', 38) + tt(mx, 404, tage, tage[0] === '?' ? 'fq' : 'fb', 38);
+  for (let i = 0; i < n; i++) { const r = Math.floor(i / sp), c = i % sp; s += pferd(mx + (c - (sp - 1) / 2) * 66 - 30, 340 - (z - 1 - r) * 64); }
+  return s + tt(mx, 386, `${n} Pferde`, 'fr', 38) + tt(mx, 434, tage, tage[0] === '?' ? 'fq' : 'fb', 38);
 }
 function stallFig() {
   const z = (k, v) => vis(k) ? v : '?';
   // Zuerst die Frage nach der Zuordnung: Welche Größen sind einander zugeordnet?
-  let s = vis('zuo') ? `<text style="font:600 40px system-ui,sans-serif" x="${W / 2}" y="36" text-anchor="middle" dominant-baseline="central"><tspan style="fill:var(--cr)">Anzahl der Pferde</tspan><tspan style="fill:var(--fg)"> → </tspan><tspan style="fill:var(--c1)">Zeit (in Tagen)</tspan></text>` : '';
+  let s = vis('zuo') ? `<text style="font:600 40px system-ui,sans-serif" x="${W / 2}" y="66" text-anchor="middle" dominant-baseline="central"><tspan style="fill:var(--cr)">Anzahl der Pferde</tspan><tspan style="fill:var(--fg)"> → </tspan><tspan style="fill:var(--c1)">Zeit (in Tagen)</tspan></text>` : '';
   s += herde(200, 3, 3, z('v3', '20') + ' Tage') + herde(600, 6, 3, '10 Tage') + herde(1000, 12, 4, z('v12', '5') + ' Tage');
-  if (vis('halb')) s += satz(482, 'Für doppelt so viele Pferde reicht') + satz(530, 'das Futter nur halb so lang.');
-  if (vis('anti')) s += satz(606, 'Die Zuordnung ist antiproportional.', 'tx', 40);
+  if (vis('halb')) s += satz(512, 'Für doppelt so viele Pferde reicht') + satz(560, 'das Futter nur halb so lang.');
+  if (vis('anti')) s += satz(636, 'Die Zuordnung ist antiproportional.', 'tx', 40);
   return s;
 }
-const stallHit = p => p.y < 80 ? 'zuo' : p.y > 565 ? 'anti' : p.y > 440 ? 'halb' : p.x < 400 ? 'v3' : p.x > 800 ? 'v12' : null;
+const stallHit = p => p.y < 110 ? 'zuo' : p.y > 595 ? 'anti' : p.y > 470 ? 'halb' : p.x < 400 ? 'v3' : p.x > 800 ? 'v12' : null;
 
 // ---------- Folie 2: Werte mit dem Zweisatz berechnen ----------
 const G2 = { L: 370, cw: 230, T: 16, hh: 104, rh: 116, fk: 34, fw: 56, fb: 38, a: 40 };
@@ -326,7 +326,7 @@ function merkFig() {
 }
 
 const STEPS = [
-  { t: 'Leonies Reitstall', vb: [W, 640], seq: 1, parts: ['zuo', 'v12', 'v3', 'halb', 'anti'], hit: stallHit, fig: stallFig,
+  { t: 'Leonies Reitstall', vb: [W, 670], seq: 1, parts: ['zuo', 'v12', 'v3', 'halb', 'anti'], hit: stallHit, fig: stallFig,
     txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Welche Größen sind einander zugeordnet?` },
   { t: 'Werte mit dem Zweisatz berechnen', vb: [W, 586], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z2l', 'b1l', 'b1r', 'um', 'z2r', 'ant'], hit: zweiHit, fig: zweiFig,
     txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie lange reicht es für ${KB('24 Pferde')}?` },
