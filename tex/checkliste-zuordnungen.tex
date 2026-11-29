@@ -1,0 +1,183 @@
+% !TeX program = xelatex
+% Checkliste zur Klassenarbeit Zuordnungen (Mathe 7, G-Kurs)
+% Aufbau wie die Vorlage "Checkliste Brüche", Inhalte aus dem Zwischentest im Buch S. 50.
+\documentclass{article}
+\usepackage[a4paper,landscape,top=12.7mm,bottom=7.5mm,left=12.7mm,right=12.7mm]{geometry}
+\usepackage{fontspec}
+\usepackage[table]{xcolor}
+\usepackage{array,multirow,graphicx,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,bending}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+\setmainfont{texgyreadventor}[Path=fonts/, Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\newfontfamily\comic{ComicRelief}[Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]
+\newcommand\gross{\fontsize{12}{14.5}\selectfont}
+\newcommand\mittel{\fontsize{10}{12}\selectfont}
+\newcommand\klein{\fontsize{9}{11}\selectfont}
+\definecolor{grau}{HTML}{BFBFBF}
+\definecolor{titel}{HTML}{A6A6A6}
+\definecolor{kopf}{HTML}{E2E2E2}
+\definecolor{feld}{HTML}{D4D4D4}
+
+% Smileys für die Selbsteinschätzung
+\newcommand\gesicht[1]{\tikz[baseline=-0.7ex,line width=0.7pt]{\draw (0,0) circle (2.4mm);
+  \fill (-0.85mm,0.75mm) circle (0.32mm); \fill (0.85mm,0.75mm) circle (0.32mm); #1}}
+\newcommand\froh{\gesicht{\draw (-1.3mm,-0.5mm) .. controls (-0.6mm,-1.6mm) and (0.6mm,-1.6mm) .. (1.3mm,-0.5mm);}}
+\newcommand\mittelgut{\gesicht{\draw (-1.2mm,-1mm) -- (1.2mm,-1mm);}}
+\newcommand\traurig{\gesicht{\draw (-1.3mm,-1.5mm) .. controls (-0.6mm,-0.4mm) and (0.6mm,-0.4mm) .. (1.3mm,-1.5mm);}}
+
+% Spalten: Ich kann (grau), Beispielaufgaben, drei Smiley-Spalten, Erklärungen im Buch
+\setlength{\tabcolsep}{1.6mm}
+\setlength{\arrayrulewidth}{0.6pt}
+\newcolumntype{I}{>{\columncolor{grau}\centering\arraybackslash\mittel}m{7.3cm}}
+\newcolumntype{B}{>{\raggedright\arraybackslash\klein}m{9.7cm}}
+\newcolumntype{S}{>{\centering\arraybackslash}m{0.95cm}}
+\newcolumntype{E}{>{\centering\arraybackslash\mittel}m{5.22cm}}
+
+% Inhalt einer Beispielzelle mit fester Höhe, Text oben
+\newcommand\zelle[2]{\parbox[c][#1][t]{\linewidth}{\raggedright\vspace{0.8mm}#2}}
+
+% Wertetabelle quer: \quer{Kopf oben}{Kopf unten}{oben/unten, ...}{Breite Kopf}{Zellbreite}
+\newcommand\quer[5]{%
+  \begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
+    \fill[kopf] (0,0) rectangle (#4,14);
+    \foreach \o/\u [count=\i] in {#3} {
+      \node at ({#4+(\i-0.5)*#5},10.5) {\o};
+      \node at ({#4+(\i-0.5)*#5},3.5) {\u};
+      \xdef\n{\i}}
+    \draw (0,0) rectangle ({#4+\n*#5},14);
+    \draw (0,7) -- ({#4+\n*#5},7);
+    \foreach \k in {0,...,\n} \draw ({#4+\k*#5},0) -- ({#4+\k*#5},14);
+    \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=#4mm-1.5mm,align=left,inner sep=0pt] at (1,10.5) {#1};
+    \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=#4mm-1.5mm,align=left,inner sep=0pt] at (1,3.5) {#2};
+  \end{tikzpicture}}
+
+% Kleines Koordinatensystem: \graph{y-Achse}{Punkte}
+\newcommand\graph[2]{%
+  \begin{tikzpicture}[x=5.2mm,y=3.3mm,line width=0.6pt,baseline=(current bounding box.north)]
+    \draw[-{Stealth[length=1.6mm]}] (0,0) -- (6.1,0);
+    \draw[-{Stealth[length=1.6mm]}] (0,0) -- (0,6.3) node[anchor=west,xshift=0.5mm] {#1};
+    \foreach \x in {1,...,5} \draw (\x,0.25) -- (\x,-0.25) node[below,inner sep=1pt] {\x};
+    \foreach \y in {1,...,5} \draw (0.12,\y) -- (-0.12,\y);
+    \node[left,inner sep=1pt] at (-0.12,2) {2};
+    \node[left,inner sep=1pt] at (-0.12,4) {4};
+    \node[below left,inner sep=1pt] at (0,-0.1) {0};
+    \node[anchor=north east] at (6.1,-1.25) {Anzahl};
+    \foreach \p in {#2} \node[inner sep=0pt] at \p {$\times$};
+  \end{tikzpicture}}
+
+% Senkrechte Tabelle mit zwei Spalten: \senk{Kopf links}{Kopf rechts}{Zeilen als TikZ}{Anzahl Zeilen}
+% Spalten 21 mm, Kopf 9 mm, Zeilen 6 mm. Zeilenmitte i: -9-(i-0.5)*6
+\newcommand\senk[4]{%
+  \begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
+    \fill[kopf] (0,0) rectangle (42,-9);
+    #3
+    \draw (0,0) rectangle (42,{-9-#4*6});
+    \draw (21,0) -- (21,{-9-#4*6});
+    \draw (0,-9) -- (42,-9);
+    \foreach \k in {1,...,#4} \draw (0,{-9-\k*6}) -- (42,{-9-\k*6});
+    \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=19mm,align=center] at (10.5,-4.5) {#1};
+    \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=19mm,align=center] at (31.5,-4.5) {#2};
+  \end{tikzpicture}}
+
+\newcommand\buch[1]{\textbf{#1}}
+
+\begin{document}
+\gross
+% Kopf
+\begin{minipage}[t]{8.5cm}\vspace{3mm}Name: \rule[-0.6mm]{5.6cm}{0.4pt}\end{minipage}%
+\hfill
+\begin{minipage}[t]{8cm}\vspace{4mm}\centering{\comic\bfseries\color{titel}\fontsize{26}{30}\selectfont Checkliste}\end{minipage}%
+\hfill
+\begin{minipage}[t]{8.5cm}\vspace{0pt}\raggedleft
+\fbox{\parbox[t][1.15cm][t]{4.3cm}{\vspace{0.5mm}\hspace{1mm}Termin Klassenarbeit}}\end{minipage}
+
+\vspace{1mm}
+\begin{minipage}[t]{23cm}\raggedright
+\hspace*{2.3cm}Diese Tabelle hilft dir einzuschätzen, wie gut du die Inhalte dieser Unterrichtsreihe verstanden hast.
+
+\vspace{2.5mm}
+\begin{enumerate}[label=\arabic*),leftmargin=2.2cm,labelsep=4mm,itemsep=0pt,topsep=0pt,parsep=0pt]
+\item Bearbeite zunächst die \textbf{Beispielaufgaben}.
+\item Fülle die \textbf{Selbsteinschätzung} aus und unterschreibe.
+\item Lass die Checkliste auch von deinen \textbf{Eltern unterschreiben}.
+\item Erledige zu den Aufgaben, die dir noch Probleme bereiten, weitere \textbf{Übungsaufgaben} auf den angegebenen Seiten in der Tabelle.
+\end{enumerate}
+
+\vspace{2.5mm}
+\centering Wenn du alles erledigt hast, dann bist du bestimmt fit für die Arbeit.
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{3cm}\vspace{-1mm}\raggedleft\includegraphics[height=3.1cm]{checkliste-blume.png}\end{minipage}
+
+\vspace{2.5mm}
+% Seite 1: proportionale Zuordnungen
+\begin{tabular}{|I|B|S|S|S|E|}
+\hline
+\cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{3.49cm}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\ \cline{3-5}
+\cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule{0pt}{6.5mm}\froh & \cellcolor{grau}\mittelgut & \cellcolor{grau}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hline
+… entscheiden und begründen, ob eine Zuordnung proportional ist.
+ & \zelle{4.8cm}{Begründe: Die Zuordnung ist proportional, weil …\par\smallskip
+   a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}\par\smallskip
+   b)\enspace\graph{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}\hfill
+   c)\enspace\quer{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}{22}{7}}
+ & & & & \buch{Buch S. 34}\\ \hline
+… fehlende Werte für eine proportionale Zuordnung berechnen.
+ & \zelle{3.6cm}{Berechne die fehlenden Werte für eine proportionale Zuordnung.\par\bigskip
+   \hspace*{3mm}\begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
+     \fill[kopf] (0,0) rectangle (32,14);
+     \draw (0,0) rectangle (87,14); \draw (0,7) -- (87,7);
+     \foreach \k in {0,...,5} \draw ({32+\k*11},0) -- ({32+\k*11},14);
+     \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (1.5,10.5) {Anzahl der T-Shirts};
+     \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (1.5,3.5) {Preis (in €)};
+     \foreach \o [count=\i] in {1,2,3,4,5} \node at ({32+(\i-0.5)*11},10.5) {\o};
+     \node at (37.5,3.5) {8}; \node at (81.5,3.5) {40};
+     \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (38.5,14.8) arc[start angle=160,end angle=20,x radius=5.3,y radius=3.2];
+     \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (38.5,-0.8) arc[start angle=200,end angle=340,x radius=5.3,y radius=3.2];
+   \end{tikzpicture}}
+ & & & & \buch{Buch S. 34}\\ \hline
+… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.
+ & \zelle{2.9cm}{\begin{minipage}[t]{5.3cm}\raggedright Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.\end{minipage}\hfill
+   \begin{minipage}[t]{4.25cm}\vspace{0pt}\senk{Anzahl der Hefte}{Preis (in €)}{%
+     \node at (10.5,-12) {2}; \node at (31.5,-12) {6};
+     \node at (10.5,-18) {1}; \fill[feld] (21,-15) rectangle (42,-21);}{2}\end{minipage}}
+ & & & & \buch{Buch S. 38 und S. 240}\\ \hline
+\end{tabular}
+
+\newpage
+% Seite 2: antiproportionale Zuordnungen
+\begin{tabular}{|I|B|S|S|S|E|}
+\hline
+… entscheiden und begründen, ob eine Zuordnung antiproportional ist.
+ & \zelle{4.8cm}{Begründe: Die Zuordnung ist antiproportional, weil …\par\smallskip
+   a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}\par\smallskip
+   b)\enspace\graph{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}\hfill
+   c)\enspace\quer{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}{22}{7}}
+ & & & & \buch{Buch S. 42}\\ \hline
+… fehlende Werte für eine antiproportionale Zuordnung berechnen.
+ & \zelle{3.1cm}{Berechne die fehlenden Werte für eine antiproportionale Zuordnung.\par\medskip
+   \hspace*{3mm}\quer{Anzahl der Maschinen}{Zeit (in h)}{1/36, 2/, 3/, 4/}{32}{11}}
+ & & & & \buch{Buch S. 42}\\ \hline
+… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.
+ & \zelle{2.9cm}{\begin{minipage}[t]{5.3cm}\raggedright Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:\end{minipage}\hfill
+   \begin{minipage}[t]{4.25cm}\vspace{0pt}\senk{Anzahl der Arbeiter}{Zeit (in h)}{%
+     \node at (10.5,-12) {3}; \fill[feld] (21,-9) rectangle (42,-15);}{1}\end{minipage}}
+ & & & & \buch{Buch S. 46 und S. 240}\\ \hline
+\end{tabular}
+
+\vspace{6mm}
+\mittel
+Nutze deine Aufzeichnungen aus den Unterrichtsstunden. Viele Aufgaben hast du bereits bearbeitet und kannst so die Lösungen kontrollieren.
+
+\vspace{2.5mm}
+\textbf{Lösungen der Beispielaufgaben:} Die Beispielaufgaben stammen aus dem Zwischentest im Buch auf S. 50. Die Lösungen stehen auf S. 252 und 253.
+
+\vspace{12mm}
+Datum: \rule[-0.6mm]{2.6cm}{0.4pt}\hspace{1.6cm}Deine Unterschrift: \rule[-0.6mm]{3.4cm}{0.4pt}\hspace{1.6cm}Unterschrift eines Erziehungsberechtigten: \rule[-0.6mm]{6cm}{0.4pt}
+
+\end{document}
