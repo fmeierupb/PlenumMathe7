@@ -386,7 +386,10 @@ function merkFig() {
   s += z(222, '•', 60) + z(222, 'Zum Doppelten gehört die Hälfte.');
   s += z(278, '•', 60) + z(278, 'Zum Dreifachen gehört ein Drittel.');
   s += z(334, '•', 60) + z(334, 'Die Wertepaare sind produktgleich.');
-  s += tt(52, 456, 'Aufgaben im Heft', 'tmh', 48, 'start') + tt(52, 524, 'Buch S. 42, beide Aufgaben', 'tm', 42, 'start');
+  // Links die Aufgaben für alle, rechts die für Schnelle
+  const a = (x, y, str) => tt(x, y, str, 'tm', 42, 'start');
+  s += tt(52, 456, 'Aufgaben im Heft', 'tmh', 48, 'start') + a(52, 522, 'Buch S. 43 Nr. 1 a und b,') + a(52, 578, '3 a und b, 4, 5, 2, 6');
+  s += tt(700, 456, 'Für Schnelle', 'tmh', 48, 'start') + a(700, 522, 'Buch S. 44 Nr. 5, 7') + a(700, 578, 'Buch S. 45 Nr. 6, (7)');
   return s;
 }
 
@@ -398,7 +401,7 @@ const STEPS = [
   { t: 'Malnehmen', vb: [W, 545], seq: 1, parts: ['p0', 'p1', 'p2', 'p3', 's1', 's2'], hit: prodHit, fig: prodFig },
   { t: 'Die Graphen', vb: [W, 640], seq: 1, parts: ['pa', 'ga', 'pb', 'gb'], hit: graphHit, fig: graphFig },
   { t: 'Proportional und antiproportional', vb: [W, 584], seq: 1, parts: ['a1', 'a2', 'a3'], hit: p => p.x < 600 ? null : p.y < 250 ? 'a1' : p.y < 376 ? 'a2' : 'a3', fig: vglFig },
-  { t: 'Antiproportionale Zuordnungen', noT: 1, vb: [W, 566], fig: merkFig }
+  { t: 'Antiproportionale Zuordnungen', noT: 1, vb: [W, 612], fig: merkFig }
 ];
 
 // ---------- Ablauf ----------
