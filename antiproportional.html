@@ -383,9 +383,10 @@ function merkFig() {
   const z = (y, str, x = 96) => tt(x, y, str, 'tm', 40, 'start');
   let s = `<rect class="merkbox" x="20" y="16" width="1160" height="372" rx="16"/>` + tt(52, 76, 'Antiproportionale Zuordnungen', 'tmh', 52, 'start');
   s += z(156, 'Je mehr, desto weniger.', 52);
+  // Dieselben drei Punkte wie rechts in der Gegenüberstellung davor
   s += z(222, '•', 60) + z(222, 'Zum Doppelten gehört die Hälfte.');
-  s += z(278, '•', 60) + z(278, 'Zum Dreifachen gehört ein Drittel.');
-  s += z(334, '•', 60) + z(334, 'Die Wertepaare sind produktgleich.');
+  s += z(278, '•', 60) + z(278, 'Die Wertepaare sind produktgleich.');
+  s += z(334, '•', 60) + z(334, 'Der Graph ist eine fallende Kurve. Sie heißt Hyperbel.');
   // Links die Aufgaben für alle, rechts die für Schnelle
   const a = (x, y, str) => tt(x, y, str, 'tm', 42, 'start');
   s += tt(52, 456, 'Aufgaben im Heft', 'tmh', 48, 'start') + a(52, 522, 'Buch S. 43 Nr. 1 a und b,') + a(52, 578, '3 a und b, 4, 5, 2, 6');
