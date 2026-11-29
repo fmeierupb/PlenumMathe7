@@ -42,51 +42,63 @@
 \newcolumntype{S}{>{\centering\arraybackslash}m{0.95cm}}
 \newcolumntype{E}{>{\centering\arraybackslash\mittel}m{5.22cm}}
 
-% Inhalt einer Beispielzelle mit fester Höhe, Text oben
-\newcommand\zelle[2]{\parbox[c][#1][t]{\linewidth}{\raggedright\vspace{0.8mm}#2}}
+% Beispielzelle: Feld 9,7 cm breit und #1 hoch, Inhalt als TikZ in cm, (0,0) oben links.
+% Senkrechte Trennlinien zwischen Teilaufgaben wie in der Vorlage: \trenn{x}{Höhe}
+\newcommand\bsp[2]{\begin{tikzpicture}[line width=0.6pt,font=\klein]
+  \useasboundingbox (0,0) rectangle (9.7,-#1); #2\end{tikzpicture}}
+% Tabellenzeile: alle Zellen gleich hoch und mittig, damit Text, Aufgaben und Buchseiten auf einer Höhe stehen
+% \zeile{Höhe}{Ich kann}{Inhalt der Beispielzelle}{Buchseiten}
+\newcommand\zeile[4]{\parbox[c][#1cm][c]{\linewidth}{\centering #2} & \parbox[c][#1cm][c]{\linewidth}{\bsp{#1}{#3}} & & & & \parbox[c][#1cm][c]{\linewidth}{\centering #4}\\ \hhline{------}}
+\newcommand\trenn[2]{\draw[line width=0.6pt] (#1,0) -- (#1,-#2);}
+% Text oben links in einem Feld: \auftrag[Abstand von oben]{x}{Breite}{Text}
+\newcommand\auftrag[4][0.14]{\node[anchor=north west,inner sep=0pt,text width=#3cm,align=left] at ({#2+0.12},-#1) {#4};}
 
-% Wertetabelle quer: \quer{Kopf oben}{Kopf unten}{oben/unten, ...}{Breite Kopf}{Zellbreite}
-\newcommand\quer[5]{%
-  \begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
-    \fill[kopf] (0,0) rectangle (#4,14);
-    \foreach \o/\u [count=\i] in {#3} {
-      \node at ({#4+(\i-0.5)*#5},10.5) {\o};
-      \node at ({#4+(\i-0.5)*#5},3.5) {\u};
-      \xdef\n{\i}}
-    \draw (0,0) rectangle ({#4+\n*#5},14);
-    \draw (0,7) -- ({#4+\n*#5},7);
-    \foreach \k in {0,...,\n} \draw ({#4+\k*#5},0) -- ({#4+\k*#5},14);
-    \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=#4mm-1.5mm,align=left,inner sep=0pt] at (1,10.5) {#1};
-    \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=#4mm-1.5mm,align=left,inner sep=0pt] at (1,3.5) {#2};
-  \end{tikzpicture}}
+% Koordinatensystem als Scope, Ursprung bei (#1,#2): \koord{x}{y}{y-Achse}{Punkte}
+% Ausdehnung um den Ursprung: links 0,45 cm, rechts 2,45 cm, oben 2,4 cm, unten 0,75 cm
+\newcommand\koord[4]{\begin{scope}[shift={(#1,#2)},x=4.0mm,y=3.2mm]
+  \draw[-{Stealth[length=1.6mm]}] (0,0) -- (6.1,0);
+  \draw[-{Stealth[length=1.6mm]}] (0,0) -- (0,6.3) node[anchor=west,xshift=0.5mm] {#3};
+  \foreach \x in {1,...,5} \draw (\x,0.25) -- (\x,-0.25) node[below,inner sep=1pt] {\x};
+  \foreach \y in {1,...,5} \draw (0.12,\y) -- (-0.12,\y);
+  \node[left,inner sep=1pt] at (-0.12,2) {2};
+  \node[left,inner sep=1pt] at (-0.12,4) {4};
+  \node[below left,inner sep=1pt] at (0,-0.1) {0};
+  \node[anchor=north east,inner sep=0pt] at (6.1,-1.45) {Anzahl};
+  \foreach \p in {#4} \node[inner sep=0pt] at \p {$\times$};
+  \end{scope}}
 
-% Kleines Koordinatensystem: \graph{y-Achse}{Punkte}
-\newcommand\graph[2]{%
-  \begin{tikzpicture}[x=5.2mm,y=3.3mm,line width=0.6pt,baseline=(current bounding box.north)]
-    \draw[-{Stealth[length=1.6mm]}] (0,0) -- (6.1,0);
-    \draw[-{Stealth[length=1.6mm]}] (0,0) -- (0,6.3) node[anchor=west,xshift=0.5mm] {#1};
-    \foreach \x in {1,...,5} \draw (\x,0.25) -- (\x,-0.25) node[below,inner sep=1pt] {\x};
-    \foreach \y in {1,...,5} \draw (0.12,\y) -- (-0.12,\y);
-    \node[left,inner sep=1pt] at (-0.12,2) {2};
-    \node[left,inner sep=1pt] at (-0.12,4) {4};
-    \node[below left,inner sep=1pt] at (0,-0.1) {0};
-    \node[anchor=north east] at (6.1,-1.25) {Anzahl};
-    \foreach \p in {#2} \node[inner sep=0pt] at \p {$\times$};
-  \end{tikzpicture}}
+% Senkrechte Wertetabelle, obere linke Ecke (#2,#3): \stab[Kopfhöhe]{x}{y}{Spaltenbreite}{Kopf links}{Kopf rechts}{links/rechts, ...}
+% Kopf 0,9 cm (änderbar), Zeilen 0,55 cm
+\newcommand\stab[7][0.9]{\begin{scope}[shift={(#2,#3)}]
+  \fill[kopf] (0,0) rectangle ({2*#4},-#1);
+  \foreach \l/\r [count=\i] in {#7} {
+    \node at ({0.5*#4},{-#1-(\i-0.5)*0.55}) {\l};
+    \node at ({1.5*#4},{-#1-(\i-0.5)*0.55}) {\r};
+    \xdef\n{\i}}
+  \draw (0,0) rectangle ({2*#4},{-#1-\n*0.55});
+  \draw (#4,0) -- (#4,{-#1-\n*0.55});
+  \draw (0,-#1) -- ({2*#4},-#1);
+  \foreach \k in {1,...,\n} \draw (0,{-#1-\k*0.55}) -- ({2*#4},{-#1-\k*0.55});
+  \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=center] at ({0.5*#4},{-0.5*#1}) {#5};
+  \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width={#4*1cm-0.2cm},align=center] at ({1.5*#4},{-0.5*#1}) {#6};
+  \end{scope}}
+% graues Feld in Zeile #3 (ab 1) rechts in einer \stab bei (#1,#2) mit Spaltenbreite #4 (Kopf 0,9 cm)
+\newcommand\stabgrau[4]{\fill[feld] ({#1+#4},{#2-0.9-(#3-1)*0.55}) rectangle ({#1+2*#4},{#2-0.9-#3*0.55});}
 
-% Senkrechte Tabelle mit zwei Spalten: \senk{Kopf links}{Kopf rechts}{Zeilen als TikZ}{Anzahl Zeilen}
-% Spalten 21 mm, Kopf 9 mm, Zeilen 6 mm. Zeilenmitte i: -9-(i-0.5)*6
-\newcommand\senk[4]{%
-  \begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
-    \fill[kopf] (0,0) rectangle (42,-9);
-    #3
-    \draw (0,0) rectangle (42,{-9-#4*6});
-    \draw (21,0) -- (21,{-9-#4*6});
-    \draw (0,-9) -- (42,-9);
-    \foreach \k in {1,...,#4} \draw (0,{-9-\k*6}) -- (42,{-9-\k*6});
-    \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=19mm,align=center] at (10.5,-4.5) {#1};
-    \node[font=\bfseries\fontsize{8.5}{9.5}\selectfont,text width=19mm,align=center] at (31.5,-4.5) {#2};
-  \end{tikzpicture}}
+% Waagerechte Wertetabelle, obere linke Ecke (#1,#2): \qtab{x}{y}{Kopfbreite}{Zellbreite}{Kopf oben}{Kopf unten}{oben/unten, ...}
+% Zeilen 0,65 cm
+\newcommand\qtab[7]{\begin{scope}[shift={(#1,#2)}]
+  \fill[kopf] (0,0) rectangle (#3,-1.3);
+  \foreach \o/\u [count=\i] in {#7} {
+    \node at ({#3+(\i-0.5)*#4},-0.325) {\o};
+    \node at ({#3+(\i-0.5)*#4},-0.975) {\u};
+    \xdef\n{\i}}
+  \draw (0,0) rectangle ({#3+\n*#4},-1.3);
+  \draw (0,-0.65) -- ({#3+\n*#4},-0.65);
+  \foreach \k in {0,...,\n} \draw ({#3+\k*#4},0) -- ({#3+\k*#4},-1.3);
+  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (0.12,-0.325) {#5};
+  \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (0.12,-0.975) {#6};
+  \end{scope}}
 
 \newcommand\buch[1]{\textbf{#1}}
 
@@ -124,54 +136,39 @@
 \hline
 \cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{\dimexpr2.85cm+4\tabcolsep+2\arrayrulewidth\relax}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\
 \hhline{|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|---|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|}
-\cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\froh & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\mittelgut & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hline
-… entscheiden und begründen, ob eine Zuordnung proportional ist.
- & \zelle{4.8cm}{Begründe: Die Zuordnung ist proportional, weil …\par\smallskip
-   a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}\par\smallskip
-   b)\enspace\graph{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}\hfill
-   c)\enspace\quer{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}{22}{7}}
- & & & & \buch{Buch S. 34}\\ \hline
-… fehlende Werte für eine proportionale Zuordnung berechnen.
- & \zelle{3.6cm}{Berechne die fehlenden Werte für eine proportionale Zuordnung.\par\bigskip
-   \hspace*{3mm}\begin{tikzpicture}[x=1mm,y=1mm,line width=0.6pt,baseline=(current bounding box.north)]
-     \fill[kopf] (0,0) rectangle (32,14);
-     \draw (0,0) rectangle (87,14); \draw (0,7) -- (87,7);
-     \foreach \k in {0,...,5} \draw ({32+\k*11},0) -- ({32+\k*11},14);
-     \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (1.5,10.5) {Anzahl der T-Shirts};
-     \node[anchor=west,font=\bfseries\fontsize{8.5}{9.5}\selectfont] at (1.5,3.5) {Preis (in €)};
-     \foreach \o [count=\i] in {1,2,3,4,5} \node at ({32+(\i-0.5)*11},10.5) {\o};
-     \node at (37.5,3.5) {8}; \node at (81.5,3.5) {40};
-     \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (38.5,14.8) arc[start angle=160,end angle=20,x radius=5.3,y radius=3.2];
-     \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (38.5,-0.8) arc[start angle=200,end angle=340,x radius=5.3,y radius=3.2];
-   \end{tikzpicture}}
- & & & & \buch{Buch S. 34}\\ \hline
-… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.
- & \zelle{2.9cm}{\begin{minipage}[t]{5.3cm}\raggedright Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.\end{minipage}\hfill
-   \begin{minipage}[t]{4.25cm}\vspace{0pt}\senk{Anzahl der Hefte}{Preis (in €)}{%
-     \node at (10.5,-12) {2}; \node at (31.5,-12) {6};
-     \node at (10.5,-18) {1}; \fill[feld] (21,-15) rectangle (42,-21);}{2}\end{minipage}}
- & & & & \buch{Buch S. 38 und S. 240}\\ \hline
+\cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\froh & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\mittelgut & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hhline{------}
+\zeile{4.6}{… entscheiden und begründen, ob eine Zuordnung proportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist proportional, weil …}
+   \auftrag[0.7]{0}{3.0}{a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}}
+   \auftrag[0.7]{3.23}{1}{b)}\koord{3.85}{-3.5}{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}
+   \auftrag[0.7]{6.47}{1}{c)}\stab[1.15]{6.585}{-1.12}{1.5}{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}}
+ {\buch{Buch S. 34}}
+\zeile{3.4}{… fehlende Werte für eine proportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine proportionale Zuordnung.}
+   \qtab{0.35}{-1.35}{3.5}{1.1}{Anzahl der T-Shirts}{Preis (in €)}{1/8, 2/, 3/, 4/, 5/40}
+   \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-1.27) arc[start angle=160,end angle=20,x radius=0.53,y radius=0.32];
+   \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-2.73) arc[start angle=200,end angle=340,x radius=0.53,y radius=0.32];}
+ {\buch{Buch S. 34}}
+\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.}{\trenn{5.2}{3.2}
+   \auftrag{0}{4.85}{Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.}
+   \stabgrau{5.35}{-0.6}{2}{2.1}\stab{5.35}{-0.6}{2.1}{Anzahl der Hefte}{Preis (in €)}{2/6, 1/}}
+ {\buch{Buch S. 38 und S. 240}}
 \end{tabular}
 
 \newpage
 % Seite 2: antiproportionale Zuordnungen
 \begin{tabular}{|I|B|S|S|S|E|}
 \hline
-… entscheiden und begründen, ob eine Zuordnung antiproportional ist.
- & \zelle{4.8cm}{Begründe: Die Zuordnung ist antiproportional, weil …\par\smallskip
-   a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}\par\smallskip
-   b)\enspace\graph{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}\hfill
-   c)\enspace\quer{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}{22}{7}}
- & & & & \buch{Buch S. 42}\\ \hline
-… fehlende Werte für eine antiproportionale Zuordnung berechnen.
- & \zelle{3.1cm}{Berechne die fehlenden Werte für eine antiproportionale Zuordnung.\par\medskip
-   \hspace*{3mm}\quer{Anzahl der Maschinen}{Zeit (in h)}{1/36, 2/, 3/, 4/}{32}{11}}
- & & & & \buch{Buch S. 42}\\ \hline
-… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.
- & \zelle{2.9cm}{\begin{minipage}[t]{5.3cm}\raggedright Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:\end{minipage}\hfill
-   \begin{minipage}[t]{4.25cm}\vspace{0pt}\senk{Anzahl der Arbeiter}{Zeit (in h)}{%
-     \node at (10.5,-12) {3}; \fill[feld] (21,-9) rectangle (42,-15);}{1}\end{minipage}}
- & & & & \buch{Buch S. 46 und S. 240}\\ \hline
+\zeile{4.6}{… entscheiden und begründen, ob eine Zuordnung antiproportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist antiproportional, weil …}
+   \auftrag[0.7]{0}{3.0}{a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}}
+   \auftrag[0.7]{3.23}{1}{b)}\koord{3.85}{-3.5}{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}
+   \auftrag[0.7]{6.47}{1}{c)}\stab[1.15]{6.585}{-1.12}{1.5}{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}}
+ {\buch{Buch S. 42}}
+\zeile{3.0}{… fehlende Werte für eine antiproportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine antiproportionale Zuordnung.}
+   \qtab{0.9}{-1.15}{3.5}{1.1}{Anzahl der Maschinen}{Zeit (in h)}{1/36, 2/, 3/, 4/}}
+ {\buch{Buch S. 42}}
+\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.}{\trenn{5.2}{3.2}
+   \auftrag{0}{4.85}{Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:}
+   \stabgrau{5.35}{-0.875}{1}{2.1}\stab{5.35}{-0.875}{2.1}{Anzahl der Arbeiter}{Zeit (in h)}{3/}}
+ {\buch{Buch S. 46 und S. 240}}
 \end{tabular}
 
 \vspace{6mm}
