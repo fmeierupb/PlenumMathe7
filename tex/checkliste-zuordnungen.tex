@@ -55,7 +55,7 @@
 
 % Koordinatensystem als Scope, Ursprung bei (#1,#2): \koord{x}{y}{y-Achse}{Punkte}
 % Ausdehnung um den Ursprung: links 0,45 cm, rechts 2,45 cm, oben 2,4 cm, unten 0,75 cm
-\newcommand\koord[4]{\begin{scope}[shift={(#1,#2)},x=4.0mm,y=2.9mm]
+\newcommand\koord[4]{\begin{scope}[shift={(#1,#2)},x=4.0mm,y=2.7mm]
   \draw[-{Stealth[length=1.6mm]}] (0,0) -- (6.1,0);
   \draw[-{Stealth[length=1.6mm]}] (0,0) -- (0,6.3) node[anchor=west,xshift=0.5mm] {#3};
   \foreach \x in {1,...,5} \draw (\x,0.25) -- (\x,-0.25) node[below,inner sep=1pt] {\x};
@@ -136,18 +136,18 @@
 \cellcolor{grau} & \cellcolor{grau} & \multicolumn{3}{>{\columncolor{grau}\centering\arraybackslash}m{\dimexpr2.85cm+4\tabcolsep+2\arrayrulewidth\relax}|}{\rule{0pt}{4.5mm}\textbf{\mittel Selbsteinschätzung}} & \cellcolor{grau}\\
 \hhline{|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|---|>{\arrayrulecolor{grau}}->{\arrayrulecolor{black}}|}
 \cellcolor{grau}\multirow{-2}{=}{\raggedright\textbf{Ich kann …}} & \cellcolor{grau}\multirow{-2}{=}{\centering\mittel\textbf{Beispielaufgaben}} & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\froh & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\mittelgut & \cellcolor{grau}\rule[-2.2mm]{0pt}{7.5mm}\traurig & \cellcolor{grau}\multirow{-2}{=}{\centering\textbf{Erklärungen im Buch}\\\textit{Übungsaufgaben}}\\ \hhline{------}
-\zeile{3.95}{… entscheiden und begründen, ob eine Zuordnung proportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist proportional, weil …}
+\zeile{4.1}{… entscheiden und begründen, ob eine Zuordnung proportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist proportional, weil …}
    \auftrag[0.62]{0}{9.4}{a)\enspace\textit{Anzahl der Eiskugeln $\rightarrow$ Preis}}
-   \auftrag[1.15]{0}{1}{b)}\koord{0.9}{-3.3}{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}
-   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.9]{4.75}{-1.25}{1.95}{0.7}{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}}
+   \auftrag[1.15]{0}{1}{b)}\koord{1.0}{-3.0}{Preis (in €)}{(1,1),(2,2),(3,3),(4,4),(5,5)}
+   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.9]{4.8}{-1.3}{1.95}{0.7}{Anzahl der Dosen}{Preis (in €)}{0/0, 1/4, 2/8, 3/12}}
  {\buch{Buch S. 34}}
 \zeile{3.1}{… fehlende Werte für eine proportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine proportionale Zuordnung.}
    \qtab{0.35}{-1.2}{3.5}{1.1}{Anzahl der T-Shirts}{Preis (in €)}{1/8, 2/, 3/, 4/, 5/40}
    \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-1.12) arc[start angle=160,end angle=20,x radius=0.53,y radius=0.32];
    \draw[-{Stealth[length=1.6mm,width=1.5mm,bend]}] (4.45,-2.58) arc[start angle=200,end angle=340,x radius=0.53,y radius=0.32];}
  {\buch{Buch S. 34}}
-\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.}
-   \stabgrau{2.35}{-1.15}{2}{2.5}\stab[0.65]{2.35}{-1.15}{2.5}{Anzahl der Hefte}{Preis (in €)}{2/6, 1/}}
+\zeile{3.4}{… Sachaufgaben mit dem Dreisatz für proportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Sahin verkauft seine alten Comic-Hefte. 2 Hefte kosten 6\,€. Wie viel kosten 3 Hefte? Ergänze die Tabelle im Heft.}
+   \stabgrau{2.35}{-1.2}{2}{2.5}\stab[0.65]{2.35}{-1.2}{2.5}{Anzahl der Hefte}{Preis (in €)}{2/6, 1/}}
  {\buch{Buch S. 38 und S. 240}}
 \end{tabular}
 
@@ -155,17 +155,20 @@
 % Seite 2: antiproportionale Zuordnungen
 \begin{tabular}{|I|B|S|S|S|E|}
 \hline
-\zeile{3.95}{… entscheiden und begründen, ob eine Zuordnung antiproportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist antiproportional, weil …}
+\zeile{4.1}{… entscheiden und begründen, ob eine Zuordnung antiproportional ist.}{\auftrag{0}{9.4}{Begründe: Die Zuordnung ist antiproportional, weil …}
    \auftrag[0.62]{0}{9.4}{a)\enspace\textit{Anzahl der Freunde $\rightarrow$ Zeit für einen Umzug}}
-   \auftrag[1.15]{0}{1}{b)}\koord{0.9}{-3.3}{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}
-   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.9]{4.75}{-1.25}{1.95}{0.7}{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}}
+   \auftrag[1.15]{0}{1}{b)}\koord{1.0}{-3.0}{Zeit (in h)}{(1,5),(2,2.5),(3,1.667),(4,1.25),(5,1)}
+   \auftrag[1.15]{4.3}{1}{c)}\qtab[0.9]{4.8}{-1.3}{1.95}{0.7}{Anzahl der Bagger}{Zeit (in h)}{1/12, 2/6, 3/4, 4/3}}
  {\buch{Buch S. 42}}
 \zeile{3.0}{… fehlende Werte für eine antiproportionale Zuordnung berechnen.}{\auftrag{0}{9.4}{Berechne die fehlenden Werte für eine antiproportionale Zuordnung.}
    \qtab{0.9}{-1.15}{3.5}{1.1}{Anzahl der Maschinen}{Zeit (in h)}{1/36, 2/, 3/, 4/}}
  {\buch{Buch S. 42}}
-\zeile{3.2}{… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:}
+\zeile{3.3}{… Sachaufgaben mit dem Dreisatz für antiproportionale Zuordnungen lösen.}{\auftrag{0}{9.4}{Eine Straße wird neu gepflastert. 3 Arbeiter brauchen 8\,h. Wie lange brauchen 4 Arbeiter? Nutze eine Tabelle. Beginne so:}
    \stabgrau{2.35}{-1.3}{1}{2.5}\stab[0.65]{2.35}{-1.3}{2.5}{Anzahl der Arbeiter}{Zeit (in h)}{3/}}
  {\buch{Buch S. 46 und S. 240}}
+\zeile{3.7}{… Graphen zeichnen und Werte ablesen.}{\auftrag{0}{9.4}{Ben fährt mit dem Fahrrad. Zeichne den Graphen im Heft (x-Achse: 1\,cm $\mathrel{\widehat{=}}$ 10\,min, y-Achse: 1\,cm $\mathrel{\widehat{=}}$ 2\,km) und verbinde die Punkte. Lies ab: Wie weit kommt Ben in 25 Minuten?}
+   \qtab{1.6}{-1.75}{2.9}{1.1}{Zeit (in min)}{Weg (in km)}{10/4, 20/8, 30/12, 40/16}}
+ {\buch{Buch S. \rule{1.2cm}{0.4pt}}}
 \end{tabular}
 
 \vspace{6mm}
@@ -173,7 +176,7 @@
 Nutze deine Aufzeichnungen aus den Unterrichtsstunden. Viele Aufgaben hast du bereits bearbeitet und kannst so die Lösungen kontrollieren.
 
 \vspace{2.5mm}
-\textbf{Lösungen der Beispielaufgaben:} Die Beispielaufgaben stammen aus dem Zwischentest im Buch auf S. 50. Die Lösungen stehen auf S. 252 und 253.
+\textbf{Lösungen der Beispielaufgaben:} Die ersten sechs Beispielaufgaben stammen aus dem Zwischentest im Buch auf S. 50. Die Lösungen stehen auf S. 252 und 253. Lösung der letzten Aufgabe: 10\,km.
 
 \vspace{12mm}
 Datum: \rule[-0.6mm]{2.6cm}{0.4pt}\hspace{1.6cm}Deine Unterschrift: \rule[-0.6mm]{3.4cm}{0.4pt}\hspace{1.6cm}Unterschrift eines Erziehungsberechtigten: \rule[-0.6mm]{6cm}{0.4pt}
