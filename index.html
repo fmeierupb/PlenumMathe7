@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
@@ -13,7 +14,8 @@
 <title>Mathe 7</title>
 <style>
 :root{--bg:#fbfaf6;--fg:#161a22;--line:#d9d7cf;--card:#fff;--c1:#2563eb;--mut:#7d8596}
-@media (prefers-color-scheme:dark){:root{--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--line:#343b48;--card:#1f242d;--c1:#5b9bff;--mut:#8b93a5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
@@ -32,10 +34,15 @@ html.fs #fs .fo{display:inline}
 .fassung{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:var(--mut)}
 .fassung button{font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
 .fassung button:disabled{opacity:.5}
+#theme{font:inherit;font-size:clamp(20px,2.4vw,26px);color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+#theme svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#theme .moon,html.dunkel #theme .sun{display:none}
+html.dunkel #theme .moon{display:inline}
+.top .knoepfe{display:flex;gap:10px}
 </style>
 </head>
 <body>
-<div class="top"><h1>Mathe 7</h1><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
+<div class="top"><h1>Mathe 7</h1><div class="knoepfe"><button id="theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M5.3 18.7l1.9-1.9M16.8 7.2l1.9-1.9"/></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>
 <section><h2>Zweisatz bei proportionalen Zuordnungen</h2><div class="row"><a class="go" href="zweisatz.html">Einführung</a><a href="ab.html?n=ab-zweisatz">Blatt</a></div></section>
 <section><h2>Zweisatz mit Teilen und Dreisatz</h2><div class="row"><a class="go" href="dreisatz.html">Einführung</a><a href="ab.html?n=ab-dreisatz">Blatt</a></div></section>
 <section><h2>Wiederholung Proportionalität und Dreisatz</h2><div class="row"><a class="go" href="dreisatz-wiederholen.html">Plenum</a></div></section>
@@ -43,7 +50,7 @@ html.fs #fs .fo{display:inline}
 <section><h2>Dreisatz bei antiproportionalen Zuordnungen</h2><div class="row"><a class="go" href="dreisatz-antiproportional.html">Plenum</a></div></section>
 <!-- Die Checkliste bleibt immer der letzte Punkt. Neue Stunden kommen darüber. -->
 <section><h2>Checkliste zur Klassenarbeit</h2><div class="row"><a class="go" href="ab.html?n=checkliste-zuordnungen">Blatt</a></div></section>
-<div class="fassung"><span>Fassung <span id="stand">29.11.2026 13:01</span></span><button id="aktualisieren" type="button">Neueste Fassung laden</button><span id="fassung-status"></span></div>
+<div class="fassung"><span>Fassung <span id="stand">29.11.2026 13:05</span></span><button id="aktualisieren" type="button">Neueste Fassung laden</button><span id="fassung-status"></span></div>
 <script>
 // Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
 (() => {
@@ -114,6 +121,22 @@ if (navigator.standalone === true || matchMedia('(display-mode: standalone)').ma
 }, true);
 // Offline: Nach dem ersten Aufruf liegen alle Stunden im Speicher.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>
+(function () {
+  // Hell/Dunkel: Wahl gilt für alle Seiten (localStorage), ohne Wahl folgt die Seite dem System.
+  const el = document.documentElement, b = document.getElementById('theme');
+  const sys = matchMedia('(prefers-color-scheme: dark)');
+  const get = () => { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+  const dark = () => (get() ? get() === 'dark' : sys.matches);
+  const show = () => el.classList.toggle('dunkel', dark());
+  b.addEventListener('click', () => {
+    const t = dark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    el.dataset.theme = t; show();
+  });
+  sys.addEventListener('change', show); show();
+})();
 </script>
 </body>
 </html>
