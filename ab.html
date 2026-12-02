@@ -40,6 +40,7 @@ html.fs.wide img{height:auto;background:#fff;margin-bottom:12px}
 <main id="pages"><img id="img" alt=""><img id="img2" alt="Seite 2"></main>
 <script>
 'use strict';
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "checkliste-zuordnungen": "Checkliste Zuordnungen"};
 const q = new URLSearchParams(location.search).get('n'), n = AB[q] ? q : Object.keys(AB)[0];
 document.getElementById('img').src = 'ab/' + n + '.svg';
@@ -49,10 +50,12 @@ document.getElementById('img').alt = AB[n];
 document.getElementById('pdf').href = 'ab/' + n + '.pdf';
 document.getElementById('t').textContent = AB[n];
 document.title = AB[n];
-// PDF: Als App vom Home-Bildschirm hätte ein Link zum PDF keinen Rückweg. Deshalb geht das PDF ins Teilen-Menü
+// PDF: Auf iPhone und iPad hätte ein Link zum PDF als App vom Home-Bildschirm keinen Rückweg. Dort geht das PDF ins Teilen-Menü
 // (In Dateien sichern oder in einer anderen App öffnen). Es wird vorab geladen, weil iOS das Teilen nur direkt nach dem Tippen erlaubt.
+// Android und alle anderen Geräte laden das PDF ganz normal herunter. Sie haben eine Zurück-Taste, und das Teilen-Menü versagt dort teils still.
 (() => {
   const a = document.getElementById('pdf');
+  if (!IOS) return;
   const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   let datei = null, zustand = 'laden';
   // laden: Knopf blass und ohne Wirkung. teilen: Teilen-Menü. link: normaler Download im Browser. weg: Knopf ausgeblendet.
@@ -109,10 +112,11 @@ document.getElementById('pages').addEventListener('click', () => { const h = doc
   sync();
 })();
 // App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+// Den PDF-Download sperrt das nur auf iPhone und iPad, Android hat eine Zurück-Taste.
 if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
   const a = e.target.closest('a[href]'); if (!a) return;
   const u = new URL(a.href);
-  if (a.hasAttribute('download') || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+  if ((IOS && a.hasAttribute('download')) || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
 }, true);
 // Offline: Nach dem ersten Aufruf liegen alle Stunden und Arbeitsblätter im Speicher.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
