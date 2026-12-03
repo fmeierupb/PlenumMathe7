@@ -52,16 +52,18 @@ document.getElementById('t').textContent = AB[n];
 document.title = AB[n];
 // PDF: Auf iPhone und iPad hätte ein Link zum PDF als App vom Home-Bildschirm keinen Rückweg. Dort geht das PDF ins Teilen-Menü
 // (In Dateien sichern oder in einer anderen App öffnen). Es wird vorab geladen, weil iOS das Teilen nur direkt nach dem Tippen erlaubt.
-// Android und alle anderen Geräte laden das PDF ganz normal herunter. Sie haben eine Zurück-Taste, und das Teilen-Menü versagt dort teils still.
+// Auf Android geht das PDF ebenfalls ins Teilen-Menü. Versagt es dort still, wird das PDF stattdessen heruntergeladen.
+// PC und Mac laden das PDF ganz normal herunter.
 (() => {
   const a = document.getElementById('pdf');
-  if (!IOS) return;
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  if (!IOS && !ANDROID) return;
   const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   let datei = null, zustand = 'laden';
   // laden: Knopf blass und ohne Wirkung. teilen: Teilen-Menü. link: normaler Download im Browser.
   // fenster: Als App ohne Teilen-Menü öffnet das PDF in einem eigenen Fenster. Das lässt sich schließen, die App bleibt, wo sie war.
   const setzen = z => { zustand = z; a.style.opacity = z === 'laden' ? '.4' : ''; if (z === 'fenster') { a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } };
-  const ohne = () => setzen(app ? 'fenster' : 'link');
+  const ohne = () => setzen(IOS && app ? 'fenster' : 'link');
   if (!navigator.canShare) { ohne(); return; }
   setzen('laden');
   fetch(a.href).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
@@ -71,7 +73,13 @@ document.title = AB[n];
   a.addEventListener('click', e => {
     if (zustand === 'link' || zustand === 'fenster') return;
     e.preventDefault();
-    if (zustand === 'teilen') navigator.share({ files: [datei] }).catch(() => {});
+    if (zustand === 'teilen') navigator.share({ files: [datei] }).catch(err => {
+      // Abbrechen im Teilen-Menü ist gewollt. Jeder andere Fehler auf Android führt zum normalen Download.
+      if (!ANDROID || (err && err.name === 'AbortError')) return;
+      const u = URL.createObjectURL(datei), x = document.createElement('a');
+      x.href = u; x.download = datei.name; document.body.append(x); x.click(); x.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+    });
   });
 })();
 // Im Vollbild: ganze Seite sichtbar, Tipp aufs Blatt schaltet auf Seitenbreite zum Scrollen.
