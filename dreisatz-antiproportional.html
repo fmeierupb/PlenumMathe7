@@ -259,10 +259,10 @@ function herde(mx, n, sp, tage) {
 function stallFig() {
   const z = (k, v) => vis(k) ? v : '?';
   // Zuerst die Frage nach der Zuordnung: Welche Größen sind einander zugeordnet?
-  let s = vis('zuo') ? `<text style="font:600 40px system-ui,sans-serif" x="${W / 2}" y="66" text-anchor="middle" dominant-baseline="central"><tspan style="fill:var(--cr)">Anzahl der Pferde</tspan><tspan style="fill:var(--fg)"> → </tspan><tspan style="fill:var(--c1)">Zeit (in Tagen)</tspan></text>` : '';
+  let s = vis('zuo') ? `<text style="font:600 40px system-ui,sans-serif" x="${W / 2}" y="66" text-anchor="middle" dominant-baseline="central"><tspan style="fill:var(--cr)">Anzahl der Pferde</tspan><tspan style="fill:var(--fg)"> → </tspan><tspan style="fill:var(--c1)">Zeit (in Tagen)</tspan></text>` : satz(66, 'Welche Größen sind einander zugeordnet?', 'tq3', 40);
   s += herde(200, 3, 3, z('v3', '20') + ' Tage') + herde(600, 6, 3, '10 Tage') + herde(1000, 12, 4, z('v12', '5') + ' Tage');
-  if (vis('halb')) s += satz(512, 'Für doppelt so viele Pferde reicht') + satz(560, 'das Futter nur halb so lang.');
-  if (vis('anti')) s += satz(636, 'Die Zuordnung ist antiproportional.', 'tx', 40);
+  s += vis('halb') ? satz(512, 'Für doppelt so viele Pferde reicht') + satz(560, 'das Futter nur halb so lang.') : satz(536, 'Wie lange reicht das Futter für doppelt so viele Pferde?', 'tq3', 38);
+  s += vis('anti') ? satz(636, 'Die Zuordnung ist antiproportional.', 'tx', 40) : satz(636, 'Ist die Zuordnung antiproportional?', 'tq3', 40);
   return s;
 }
 const stallHit = p => p.y < 110 ? 'zuo' : p.y > 595 ? 'anti' : p.y > 470 ? 'halb' : p.x < 400 ? 'v3' : p.x > 800 ? 'v12' : null;
@@ -273,8 +273,8 @@ function zweiFig() {
   let s = tab(G2, zeilen([['6', '10'], ['24', '2,5']]), vis('kopf') && KP);
   if (vis('b1l')) s += tbogen(G2, 0, -1, '· 4');
   if (vis('b1r')) s += tbogen(G2, 0, 1, ': 4');
-  if (vis('um')) s += satz(424, 'Rechne auf der anderen Seite umgekehrt:') + satz(472, 'Aus mal wird geteilt, aus geteilt wird mal.');
-  if (vis('ant')) s += satz(548, 'Für 24 Pferde reicht das Futter 2,5 Tage.', 'tx', 40);
+  s += vis('um') ? satz(424, 'Rechne auf der anderen Seite umgekehrt:') + satz(472, 'Aus mal wird geteilt, aus geteilt wird mal.') : satz(448, 'Wie rechnest du auf der anderen Seite?', 'tq3', 38);
+  s += vis('ant') ? satz(548, 'Für 24 Pferde reicht das Futter 2,5 Tage.', 'tx', 40) : '';
   return s;
 }
 const zweiHit = p => p.y > 508 ? 'ant' : p.y > 390 ? 'um' : tHit(G2, 2, p);
@@ -287,8 +287,8 @@ function dreiFig() {
   if (vis('b1r')) s += tbogen(G3, 0, 1, '· 6');
   if (vis('b2l')) s += tbogen(G3, 1, -1, '· 5');
   if (vis('b2r')) s += tbogen(G3, 1, 1, ': 5');
-  if (vis('um')) s += satz(484, 'Rechne auf der anderen Seite umgekehrt.');
-  if (vis('ant')) s += satz(556, 'Für 5 Pferde reicht das Futter 12 Tage.', 'tx', 40);
+  s += vis('um') ? satz(484, 'Rechne auf der anderen Seite umgekehrt.') : satz(484, 'Wie rechnest du auf der anderen Seite?', 'tq3', 38);
+  s += vis('ant') ? satz(556, 'Für 5 Pferde reicht das Futter 12 Tage.', 'tx', 40) : '';
   return s;
 }
 const dreiHit = p => p.y > 518 ? 'ant' : p.y > 446 ? 'um' : tHit(G3, 3, p);
@@ -303,7 +303,8 @@ function vglFig() {
   s += tab(GR, [['6', '10'], ['1', '60'], ['5', '12']], KP);
   if (vis('rb')) s += tbogen(GR, 0, -1, ': 6') + tbogen(GR, 0, 1, '· 6') + tbogen(GR, 1, -1, '· 5') + tbogen(GR, 1, 1, ': 5');
   s += tt(GL.L + GL.cw, 490, 'Auf der anderen Seite', 'tmh', 36) + tt(GL.L + GL.cw, 536, 'rechnest du genauso.', 'tmh', 36);
-  if (vis('rs')) s += tt(GR.L + GR.cw, 490, 'Auf der anderen Seite', 'tmh', 36) + tt(GR.L + GR.cw, 536, 'rechnest du umgekehrt.', 'tmh', 36);
+  s += vis('rs') ? tt(GR.L + GR.cw, 490, 'Auf der anderen Seite', 'tmh', 36) + tt(GR.L + GR.cw, 536, 'rechnest du umgekehrt.', 'tmh', 36)
+    : tt(GR.L + GR.cw, 490, 'Wie rechnest du auf', 'tq3', 36) + tt(GR.L + GR.cw, 536, 'der anderen Seite?', 'tq3', 36);
   return s;
 }
 const vglHit = p => p.x < 600 ? null : p.y > 450 ? 'rs' : 'rb';
@@ -329,7 +330,7 @@ function merkFig() {
 
 const STEPS = [
   { t: 'Leonies Reitstall', vb: [W, 670], seq: 1, parts: ['zuo', 'v12', 'v3', 'halb', 'anti'], hit: stallHit, fig: stallFig,
-    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Welche Größen sind einander zugeordnet?` },
+    txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}.` },
   { t: 'Werte mit dem Zweisatz berechnen', vb: [W, 586], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z2l', 'b1l', 'b1r', 'um', 'z2r', 'ant'], hit: zweiHit, fig: zweiFig,
     txt: () => `Für ${KB('6 Pferde')} reicht das Futter ${KG('10 Tage')}. Wie lange reicht es für ${KB('24 Pferde')}?` },
   { t: 'Werte mit dem Dreisatz berechnen', vb: [W, 594], seq: 1, parts: ['kopf', 'z1l', 'z1r', 'z3l', 'z2l', 'b1l', 'b1r', 'z2r', 'b2l', 'b2r', 'z3r', 'um', 'ant'], hit: dreiHit, fig: dreiFig,
