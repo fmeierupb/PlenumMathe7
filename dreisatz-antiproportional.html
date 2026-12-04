@@ -309,15 +309,15 @@ function vglFig() {
 }
 const vglHit = p => p.x < 600 ? null : p.y > 450 ? 'rs' : 'rb';
 
-// ---------- Folie 5: Merkkasten im Wortlaut des Buchs ----------
-const HM = 644;
+// ---------- Folie 5: Merkkasten im Wortlaut des Buchs und Aufgaben ----------
+const HM = 812;
 function merkFig() {
   const F = 38, x0 = 52, S = [['Zeichne und beschrifte eine Tabelle.', 'Trage die drei Werte ein, die du kennst.', 'Trage in der mittleren Zeile eine 1 ein.'],
     ['Mit welcher Rechnung kommst du vom oberen Wert zur 1: mal oder geteilt?', 'Rechne auf der anderen Seite umgekehrt.'],
     ['Mit welcher Rechnung kommst du von der 1 zum unteren Wert: mal oder geteilt?', 'Rechne auf der anderen Seite umgekehrt.']];
   const Z = S.map(st => umbruch(st.map(t => [t, true]), F, 1150 - x0 - 52 - 24).map(l => l.map(w => w[0]).join(' ')));
-  // Der Kasten sitzt senkrecht in der Mitte
-  const h = 120 + Z.flat().length * 52 + 2 * 22 + 8, by = (HM - h) / 2;
+  // Oben der Kasten, darunter die Aufgaben für die Übungsphase
+  const h = 120 + Z.flat().length * 52 + 2 * 22 + 8, by = 16;
   let s = `<rect class="merkbox" x="20" y="${by}" width="1160" height="${h}" rx="16"/>` + tt(x0, by + 58, 'Dreisatz bei antiproportionalen Zuordnungen', 'tmh', 50, 'start');
   let y = by + 136;
   Z.forEach((ls, i) => {
@@ -325,6 +325,7 @@ function merkFig() {
     s += tt(x0, y, `${i + 1}.`, 'tm', F, 'start');
     ls.forEach(l => { s += tt(x0 + 52, y, l, 'tm', F, 'start'); y += 52; });
   });
+  s += tt(52, by + h + 62, 'Aufgaben im Heft', 'tmh', 48, 'start') + tt(52, by + h + 128, 'Buch S. 47 Nr. 1, 2, 4, 5, 6', 'tm', 44, 'start');
   return s;
 }
 
