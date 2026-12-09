@@ -41,14 +41,11 @@ html.fs.wide img{height:auto;background:#fff;margin-bottom:12px}
 <script>
 'use strict';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "weihnachtsraetsel": "Weihnachtsrätsel", "weihnachtsraetsel-loesung": "Lösung Weihnachtsrätsel", "checkliste-zuordnungen": "Checkliste Zuordnungen"};
-// Blätter mit mehr als 2 Seiten. Seite k liegt unter ab/<name>-k.svg.
-const SEITEN = {"weihnachtsraetsel": 4};
+const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "checkliste-zuordnungen": "Checkliste Zuordnungen"};
 const q = new URLSearchParams(location.search).get('n'), n = AB[q] ? q : Object.keys(AB)[0];
 document.getElementById('img').src = 'ab/' + n + '.svg';
 // Seite 2: Rückseite mit den restlichen Aufgaben und Kästchen
 document.getElementById('img2').src = 'ab/' + n + '-2.svg';
-for (let k = 3; k <= (SEITEN[n] || 2); k++) { const im = document.createElement('img'); im.src = 'ab/' + n + '-' + k + '.svg'; im.alt = 'Seite ' + k; document.getElementById('pages').append(im); }
 document.getElementById('img').alt = AB[n];
 document.getElementById('pdf').href = 'ab/' + n + '.pdf';
 document.getElementById('t').textContent = AB[n];
