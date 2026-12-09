@@ -41,11 +41,13 @@ html.fs.wide img{height:auto;background:#fff;margin-bottom:12px}
 <script>
 'use strict';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "checkliste-zuordnungen": "Checkliste Zuordnungen"};
+const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "checkliste-zuordnungen": "Checkliste Zuordnungen", "weihnachtsraetsel": "Weihnachtsrätsel", "weihnachtsraetsel-loesung": "Lösung Weihnachtsrätsel"};
 const q = new URLSearchParams(location.search).get('n'), n = AB[q] ? q : Object.keys(AB)[0];
 document.getElementById('img').src = 'ab/' + n + '.svg';
 // Seite 2: Rückseite mit den restlichen Aufgaben und Kästchen
 document.getElementById('img2').src = 'ab/' + n + '-2.svg';
+// Die Lösung zum Weihnachtsrätsel hat nur eine Seite.
+if (n === 'weihnachtsraetsel-loesung') document.getElementById('img2').remove();
 document.getElementById('img').alt = AB[n];
 document.getElementById('pdf').href = 'ab/' + n + '.pdf';
 document.getElementById('t').textContent = AB[n];

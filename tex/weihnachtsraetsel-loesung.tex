@@ -1,0 +1,223 @@
+% !TeX program = xelatex
+\documentclass{article}
+\usepackage[a4paper,top=11mm,bottom=10mm,left=12.7mm,right=12.7mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,bending,shapes.geometric}
+\usepackage{ragged2e}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+\setmainfont{SourceSans3}[Path=fonts/, Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold]
+\renewcommand\normalsize{\fontsize{11}{15}\selectfont}
+\newcommand\klein{\fontsize{11}{14}\selectfont}
+\definecolor{ink}{HTML}{1F1D1A}
+\definecolor{kopf}{HTML}{E6E6E6}
+\definecolor{feld}{HTML}{DDDDDD}
+\definecolor{gitter}{HTML}{B4B4B4}
+\definecolor{grau}{HTML}{8A8A8A}
+\newcommand\titel[1]{{\bfseries\fontsize{28}{30}\selectfont #1\par}\vspace{2.5mm}\hrule height 1.2pt\vspace{4mm}}
+\newcommand\aufgabe[2]{\par\noindent\begin{tikzpicture}[baseline=(n.base)]
+  \node[circle,fill=ink,text=white,minimum size=7mm,inner sep=0,font=\bfseries\fontsize{12}{12}\selectfont] (n) {#1};
+  \end{tikzpicture}\hspace{2.5mm}\textbf{#2}\par\vspace{2.5mm}}
+% Codekreis: Das Ergebnis daneben steht in der Codetabelle.
+\newcommand\code[1]{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.9pt,inner sep=0,minimum size=5.6mm,font=\bfseries\fontsize{10}{10}\selectfont] (c) {#1};}
+\newcommand\stern{\tikz[baseline=-0.6ex]{\node[circle,fill=ink,inner sep=0pt,minimum size=7mm]{};\node[star,star points=5,star point ratio=2.3,fill=white,inner sep=0pt,minimum size=4.4mm]{};}}
+\newcommand\kasten{\tikz[baseline=-0.5mm]\draw[line width=0.8pt,draw=ink] (0,-0.5mm) rectangle (3.8mm,3.3mm);}
+\newcommand\linie[1]{\tikz[baseline=0pt]\draw[line width=0.8pt,draw=ink] (0,-0.9mm) -- (#1,-0.9mm);}
+\newcommand\rest{\leaders\hrule height -0.62mm depth 0.9mm\hfill\null}
+\newcommand\entspricht{$\mathrel{\widehat{=}}$}
+\AtBeginDocument{\normalsize\RaggedRight\color{ink}}
+\begin{document}
+\noindent\renewcommand\arraystretch{1.5}\begin{tabular}{|p{60mm}|>{\centering\arraybackslash}p{48mm}|>{\raggedleft\arraybackslash}p{61mm}|}\hline
+Lösung Weihnachtsrätsel & \textbf{\fontsize{13}{15}\selectfont Zuordnungen} & Mathe, Jg. 7\\\hline\end{tabular}\par\vspace{6mm}
+\noindent\renewcommand\arraystretch{1}\begin{tabular}{|p{8mm}|p{166mm}|}\hline
+\rule{0pt}{5mm}\textbf{Nr} & \textbf{Lösung}\\[1.5mm]\hline
+\rule{0pt}{5mm}1 & \rule{0pt}{5mm}\begin{tikzpicture}[line width=0.8pt,draw=ink,x=1mm,y=1mm,baseline=(current bounding box.north)]
+\useasboundingbox (0,0) rectangle (166,-27);
+\fill[kopf] (18.75,0) rectangle (52.75,-10);
+\draw (18.75,0) rectangle (52.75,-26);
+\draw (35.75,0) -- (35.75,-26);
+\draw (18.75,-10) -- (52.75,-10);
+\draw[line width=0.7pt] (18.75,-18) -- (52.75,-18);
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (27.25,-5.0) {Anzahl der Rentiere};
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (44.25,-5.0) {Zeit in h};
+\node[font=] at (27.25,-14.0) {6};
+\node[font=] at (44.25,-14.0) {4};
+\node[font=] at (27.25,-22.0) {3};
+\node[font=] at (44.25,-22.0) {\textbf{8}};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (17.25,-13.69) arc[start angle=90,end angle=270,x radius=4,y radius=4.31];
+\fill[feld,rounded corners=1.2mm] (3.75,-21.00) rectangle (11.75,-15.00);
+\node[font=] at (7.75,-18.00) {:2};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (54.25,-13.69) arc[start angle=90,end angle=-90,x radius=4,y radius=4.31];
+\fill[feld,rounded corners=1.2mm] (59.75,-21.00) rectangle (67.75,-15.00);
+\node[font=] at (63.75,-18.00) {$\cdot$2};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (71.75,-22.0) {1};
+\node[anchor=west,inner sep=0,font=\bfseries] at (75.25,-22.0) {S};
+\node[anchor=north west,inner sep=0,text width=79mm,align=left] at (87,-1) {Emils Fehler ist der rechte Pfeil. Halb so viele Rentiere brauchen doppelt so lange, also $\cdot$2.\\[2mm]3 Rentiere brauchen 8 Stunden.};
+\end{tikzpicture}\\[1.5mm]\hline
+\rule{0pt}{5mm}2 & \rule{0pt}{5mm}\begin{tikzpicture}[line width=0.8pt,draw=ink,x=1mm,y=1mm,baseline=(current bounding box.north)]
+\useasboundingbox (0,0) rectangle (166,-41);
+\node[anchor=north east,inner sep=0,font=\bfseries] at (16.75,0) {a)};
+\node[anchor=north east,inner sep=0,font=\bfseries] at (99.75,0) {b)};
+\fill[kopf] (18.75,0) rectangle (52.75,-10);
+\draw (18.75,0) rectangle (52.75,-26);
+\draw (35.75,0) -- (35.75,-26);
+\draw (18.75,-10) -- (52.75,-10);
+\draw[line width=0.7pt] (18.75,-18) -- (52.75,-18);
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (27.25,-5.0) {Anzahl der Crêpes};
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (44.25,-5.0) {Preis in €};
+\node[font=] at (27.25,-14.0) {2};
+\node[font=] at (44.25,-14.0) {5};
+\node[font=] at (27.25,-22.0) {6};
+\node[font=] at (44.25,-22.0) {\textbf{15}};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (17.25,-13.69) arc[start angle=90,end angle=270,x radius=4,y radius=4.31];
+\fill[feld,rounded corners=1.2mm] (3.75,-21.00) rectangle (11.75,-15.00);
+\node[font=] at (7.75,-18.00) {$\cdot$3};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (54.25,-13.69) arc[start angle=90,end angle=-90,x radius=4,y radius=4.31];
+\fill[feld,rounded corners=1.2mm] (59.75,-21.00) rectangle (67.75,-15.00);
+\node[font=] at (63.75,-18.00) {$\cdot$3};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (71.75,-22.0) {2};
+\node[anchor=west,inner sep=0,font=\bfseries] at (75.25,-22.0) {C};
+\fill[kopf] (101.75,0) rectangle (135.75,-10);
+\draw (101.75,0) rectangle (135.75,-34);
+\draw (118.75,0) -- (118.75,-34);
+\draw (101.75,-10) -- (135.75,-10);
+\draw[line width=0.7pt] (101.75,-18) -- (135.75,-18);
+\draw[line width=0.7pt] (101.75,-26) -- (135.75,-26);
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (110.25,-5.0) {Anzahl der Tüten};
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (127.25,-5.0) {Preis in €};
+\node[font=] at (110.25,-14.0) {3};
+\node[font=] at (127.25,-14.0) {12};
+\node[font=] at (110.25,-22.0) {1};
+\node[font=] at (127.25,-22.0) {\textbf{4}};
+\node[font=] at (110.25,-30.0) {5};
+\node[font=] at (127.25,-30.0) {\textbf{20}};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (100.25,-13.69) arc[start angle=90,end angle=270,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (86.75,-20.54) rectangle (94.75,-14.54);
+\node[font=] at (90.75,-17.54) {:3};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (100.25,-22.62) arc[start angle=90,end angle=270,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (86.75,-29.46) rectangle (94.75,-23.46);
+\node[font=] at (90.75,-26.46) {$\cdot$5};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (137.25,-13.69) arc[start angle=90,end angle=-90,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (142.75,-20.54) rectangle (150.75,-14.54);
+\node[font=] at (146.75,-17.54) {:3};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (137.25,-22.62) arc[start angle=90,end angle=-90,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (142.75,-29.46) rectangle (150.75,-23.46);
+\node[font=] at (146.75,-26.46) {$\cdot$5};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (154.75,-30.0) {3};
+\node[anchor=west,inner sep=0,font=\bfseries] at (158.25,-30.0) {H};
+\node[anchor=north,inner sep=0] at (35.75,-37) {6 Crêpes kosten 15 €.};
+\node[anchor=north,inner sep=0] at (118.75,-37) {5 Tüten Mandeln kosten 20 €.};
+\end{tikzpicture}\\[1.5mm]\hline
+\rule{0pt}{5mm}3 & \rule{0pt}{5mm}\begin{tikzpicture}[line width=0.8pt,draw=ink,x=1mm,y=1mm,baseline=(current bounding box.north)]
+\useasboundingbox (0,0) rectangle (166,-50);
+\node[anchor=north west,inner sep=0] at (0,-1) {\textbf{a)} Anzahl der Kinder $\rightarrow$ Plätzchen je Kind};
+\node[anchor=north west,inner sep=0] at (86.5,-1) {\textbf{b)}};
+\fill[kopf] (18.75,-8) rectangle (52.75,-18);
+\draw (18.75,-8) rectangle (52.75,-42);
+\draw (35.75,-8) -- (35.75,-42);
+\draw (18.75,-18) -- (52.75,-18);
+\draw[line width=0.7pt] (18.75,-26) -- (52.75,-26);
+\draw[line width=0.7pt] (18.75,-34) -- (52.75,-34);
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (27.25,-13.0) {Anzahl der Kinder};
+\node[text width=16mm,align=center,font=\bfseries\fontsize{9}{10.5}\selectfont] at (44.25,-13.0) {Plätzchen je Kind};
+\node[font=] at (27.25,-22.0) {4};
+\node[font=] at (44.25,-22.0) {12};
+\node[font=] at (27.25,-30.0) {1};
+\node[font=] at (44.25,-30.0) {\textbf{48}};
+\node[font=] at (27.25,-38.0) {6};
+\node[font=] at (44.25,-38.0) {\textbf{8}};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (17.25,-21.69) arc[start angle=90,end angle=270,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (3.75,-28.54) rectangle (11.75,-22.54);
+\node[font=] at (7.75,-25.54) {:4};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (17.25,-30.62) arc[start angle=90,end angle=270,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (3.75,-37.46) rectangle (11.75,-31.46);
+\node[font=] at (7.75,-34.46) {$\cdot$6};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (54.25,-21.69) arc[start angle=90,end angle=-90,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (59.75,-28.54) rectangle (67.75,-22.54);
+\node[font=] at (63.75,-25.54) {$\cdot$4};
+\draw[-{Stealth[length=2mm,width=1.9mm,bend]}] (54.25,-30.62) arc[start angle=90,end angle=-90,x radius=4,y radius=3.85];
+\fill[feld,rounded corners=1.2mm] (59.75,-37.46) rectangle (67.75,-31.46);
+\node[font=] at (63.75,-34.46) {:6};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (71.75,-30.0) {4};
+\node[anchor=west,inner sep=0,font=\bfseries] at (75.25,-30.0) {N};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (71.75,-38.0) {5};
+\node[anchor=west,inner sep=0,font=\bfseries] at (75.25,-38.0) {E};
+\fill[kopf] (86.5,-8) rectangle (118.5,-24);
+\draw (86.5,-8) rectangle (162.5,-24);
+\draw (86.5,-16) -- (162.5,-16);
+\draw (118.5,-8) -- (118.5,-24);
+\draw[line width=0.7pt] (129.5,-8) -- (129.5,-24);
+\draw[line width=0.7pt] (140.5,-8) -- (140.5,-24);
+\draw[line width=0.7pt] (151.5,-8) -- (151.5,-24);
+\node[anchor=west,text width=29mm,align=left,font=\bfseries\fontsize{9}{10.5}\selectfont] at (88.0,-12.0) {Anzahl der Kinder};
+\node[anchor=west,text width=29mm,align=left,font=\bfseries\fontsize{9}{10.5}\selectfont] at (88.0,-20.0) {Plätzchen je Kind};
+\node[font=] at (124.0,-12.0) {2};
+\node[font=] at (124.0,-20.0) {\textbf{24}};
+\node[font=] at (135.0,-12.0) {3};
+\node[font=] at (135.0,-20.0) {\textbf{16}};
+\node[font=] at (146.0,-12.0) {8};
+\node[font=] at (146.0,-20.0) {\textbf{6}};
+\node[font=] at (157.0,-12.0) {12};
+\node[font=] at (157.0,-20.0) {\textbf{4}};
+\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] at (132.5,-28.8) {6};
+\node[anchor=west,inner sep=0,font=\bfseries] at (136.0,-28.8) {E};
+\node[anchor=north west,inner sep=0,text width=76mm,align=left] at (86.5,-33) {Doppelt so viele Kinder, halb so viele Plätzchen je Kind. Das Produkt bleibt gleich, 4 $\cdot$ 12 = 48.};
+\node[anchor=north,inner sep=0] at (35.75,-45) {6 Kinder bekommen je 8 Plätzchen.};
+\end{tikzpicture}\\[1.5mm]\hline
+\rule{0pt}{5mm}4 & \rule{0pt}{5mm}\textbf{a)} Graph C, eine Gerade durch den Ursprung (proportional).\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {7};}\,\textbf{F}\par\textbf{b)} Graph A, eine Kurve (antiproportional).\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {8};}\,\textbf{L}\par\textbf{c)} Graph B, eine Gerade, die nicht durch den Ursprung geht (2 € Grundgebühr).\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {9};}\,\textbf{O}\\[1.5mm]\hline
+\rule{0pt}{5mm}5 & \rule{0pt}{5mm}\textbf{a)} wahr\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {10};}\,\textbf{C}\hspace{2mm} 5-mal so viele Becher kosten 5-mal so viel, 5 $\cdot$ 3 € = 15 €.\par\textbf{b)} falsch\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {11};}\,\textbf{K}\hspace{2mm} Doppelt so viele Elfen brauchen nur halb so lange, also 15 Minuten.\par\textbf{c)} falsch\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {12};}\,\textbf{E}\hspace{2mm} Nach der doppelten Zeit ist die Kerze nicht halb so lang (16 cm statt 9 cm). Das Produkt bleibt nicht gleich, 1 $\cdot$ 18 = 18 und 2 $\cdot$ 16 = 32.\par\textbf{d)} wahr\hspace{2mm}\smash{\tikz[baseline=(c.base)]\node[circle,draw=ink,line width=0.8pt,inner sep=0,minimum size=5mm,font=\bfseries\fontsize{9}{9}\selectfont] (c) {13};}\,\textbf{N}\hspace{2mm} Zur doppelten Menge gehört der doppelte Wert, deshalb ist der Graph eine Gerade durch den Ursprung.\\[1.5mm]\hline
+\rule{0pt}{5mm} & \rule{0pt}{5mm}Lösungswort: \textbf{SCHNEEFLOCKEN}\\[1.5mm]\hline
+\rule{0pt}{5mm}\stern & \rule{0pt}{5mm}\begin{tikzpicture}[line width=0.8pt,draw=ink,x=1mm,y=1mm,baseline=(current bounding box.north)]
+\useasboundingbox (0,0) rectangle (166,-49);
+\fill[kopf] (3.5,-3) rectangle (35.5,-19);
+\draw (3.5,-3) rectangle (79.5,-19);
+\draw (3.5,-11) -- (79.5,-11);
+\draw (35.5,-3) -- (35.5,-19);
+\draw[line width=0.7pt] (46.5,-3) -- (46.5,-19);
+\draw[line width=0.7pt] (57.5,-3) -- (57.5,-19);
+\draw[line width=0.7pt] (68.5,-3) -- (68.5,-19);
+\node[anchor=west,text width=29mm,align=left,font=\bfseries\fontsize{9}{10.5}\selectfont] at (5.0,-7.0) {Anzahl der Kerzen};
+\node[anchor=west,text width=29mm,align=left,font=\bfseries\fontsize{9}{10.5}\selectfont] at (5.0,-15.0) {Preis in €};
+\node[font=] at (41.0,-7.0) {1};
+\node[font=] at (41.0,-15.0) {2};
+\node[font=] at (52.0,-7.0) {2};
+\node[font=] at (52.0,-15.0) {4};
+\node[font=] at (63.0,-7.0) {4};
+\node[font=] at (63.0,-15.0) {8};
+\node[font=] at (74.0,-7.0) {6};
+\node[font=] at (74.0,-15.0) {12};
+\node[anchor=north west,inner sep=0,text width=76mm,align=left] at (3.5,-24) {Die Punkte liegen auf einer Geraden durch den Ursprung. Zur doppelten Anzahl gehört der doppelte Preis.};
+\draw[gitter,line width=0.3pt,xstep=7,ystep=5.6] (96.5,-40) grid (145.5,-6.400000000000006);
+\draw[-{Stealth[length=1.8mm]}] (96.5,-40) -- (152.5,-40);
+\draw[-{Stealth[length=1.8mm]}] (96.5,-40) -- (96.5,-2.759999999999998);
+\node[anchor=north east,font=\fontsize{9}{10.5}\selectfont] at (153.5,-44.5) {Anzahl der Kerzen};
+\node[anchor=west,font=\fontsize{9}{10.5}\selectfont] at (98.0,-3.259999999999998) {Preis in €};
+\node[anchor=north east,font=\fontsize{9}{10.5}\selectfont] at (96.0,-40.5) {0};
+\draw (103.5,-39.2) -- (103.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {1};
+\draw (110.5,-39.2) -- (110.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {2};
+\draw (117.5,-39.2) -- (117.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {3};
+\draw (124.5,-39.2) -- (124.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {4};
+\draw (131.5,-39.2) -- (131.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {5};
+\draw (138.5,-39.2) -- (138.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {6};
+\draw (145.5,-39.2) -- (145.5,-40.8) node[below,font=\fontsize{9}{10.5}\selectfont] {7};
+\draw (97.3,-34.4) -- (95.7,-34.4) node[left,font=\fontsize{9}{10.5}\selectfont] {2};
+\draw (97.3,-28.8) -- (95.7,-28.8) node[left,font=\fontsize{9}{10.5}\selectfont] {4};
+\draw (97.3,-23.200000000000003) -- (95.7,-23.200000000000003) node[left,font=\fontsize{9}{10.5}\selectfont] {6};
+\draw (97.3,-17.6) -- (95.7,-17.6) node[left,font=\fontsize{9}{10.5}\selectfont] {8};
+\draw (97.3,-12.0) -- (95.7,-12.0) node[left,font=\fontsize{9}{10.5}\selectfont] {10};
+\draw (97.3,-6.400000000000006) -- (95.7,-6.400000000000006) node[left,font=\fontsize{9}{10.5}\selectfont] {12};
+\node[font=\fontsize{11}{11}\selectfont] at (103.5,-34.4) {$\times$};
+\node[font=\fontsize{11}{11}\selectfont] at (110.5,-28.8) {$\times$};
+\node[font=\fontsize{11}{11}\selectfont] at (124.5,-17.6) {$\times$};
+\node[font=\fontsize{11}{11}\selectfont] at (138.5,-6.400000000000006) {$\times$};
+\draw[line width=1pt] (96.5,-40) -- (142.0,-3.6000000000000014);
+\end{tikzpicture}\\[1.5mm]\hline
+\end{tabular}
+\end{document}
