@@ -224,7 +224,13 @@ function hbogen(xa, xb, y0, side, lab, h, fs) {
 // ---------- Besprechung der Klassenarbeit Zuordnungen ----------
 const W = 1200;
 const satz = (x, y, str, cls = 'tmh', F = 36) => tt(x, y, str, cls, F);
-const zr = x => `<tspan class="zr">${x}</tspan>`, zb = x => `<tspan class="zb">${x}</tspan>`;
+// Rechnung aus einzelnen Textstücken [Text, Klasse]. Jedes Stück ist ein eigener Text, damit Zahlen und Rechenzeichen
+// in jedem Browser auf einer Höhe stehen. Safari setzt eingefärbte tspan sonst höher als den Rest der Zeile.
+function rechnung(x, y, teile, fs, anchor = 'middle') {
+  const gap = fs * 0.3, w = teile.map(([t]) => mw(t, fs)), sum = w.reduce((a, b) => a + b, 0) + gap * (teile.length - 1);
+  let x0 = anchor === 'middle' ? x - sum / 2 : x;
+  return teile.map(([t, c], i) => { const r = `<text class="tz ${c || ''}" style="font-size:${fs}px" x="${x0.toFixed(1)}" y="${t === ':' ? y - fs * 0.08 : y}" text-anchor="start" dominant-baseline="central">${t}</text>`; x0 += w[i] + gap; return r; }).join('');
+}
 // Frage in Grau, bis die Antwort aufgedeckt ist
 const frage = (k, x, y, f, a, F = 36) => vis(k) ? satz(x, y, a, 'tmh', F) : satz(x, y, f, 'tq3', F);
 // Urteil unter einer Tabelle oder einem Graphen
@@ -291,14 +297,14 @@ function tab3(g, kopf, rows) {
   kopf.forEach((ls, j) => ls.forEach((l, i) => { s += tt((X[j] + X[j + 1]) / 2, g.T + g.hh / 2 + (i - (ls.length - 1) / 2) * g.fk * 1.2, l, j ? 'fb' : 'fr', g.fk); }));
   rows.forEach(([l, r, c], i) => {
     const y = H + (i + 0.5) * g.rh;
-    s += tt((X[0] + X[1]) / 2, y, l, 'fr', g.fw) + tt((X[1] + X[2]) / 2, y, r, 'fb', g.fw) + (c ? tt((X[2] + X[3]) / 2, y, c, 'tz', g.fc) : tt((X[2] + X[3]) / 2, y, '?', 'fq', g.fw));
+    s += tt((X[0] + X[1]) / 2, y, l, 'fr', g.fw) + tt((X[1] + X[2]) / 2, y, r, 'fb', g.fw) + (c ? rechnung((X[2] + X[3]) / 2, y, c, g.fc) : tt((X[2] + X[3]) / 2, y, '?', 'fq', g.fw));
   });
   return s;
 }
 // P: pre, L linker Rand, kopf, rows [[x, y, Ergebnis]], z Rechenzeichen, grund, urt, zus Zusatzzeile
 function pruefFig(P) {
   const g = { ...G3T, L: P.L }, mx = P.L + 290;
-  let s = tab3(g, P.kopf, P.rows.map(([x, y, e], i) => [x, y, vis(`${P.pre}r${i}`) ? (P.z === ':' ? `${zb(y)} : ${zr(x)} = ${e}` : `${zr(x)} · ${zb(y)} = ${e}`) : null]));
+  let s = tab3(g, P.kopf, P.rows.map(([x, y, e], i) => [x, y, vis(`${P.pre}r${i}`) ? (P.z === ':' ? [[y, 'zb'], [':'], [x, 'zr'], ['='], [e]] : [[x, 'zr'], ['·'], [y, 'zb'], ['='], [e]]) : null]));
   if (vis(P.pre + 'g')) s += satz(mx, 426, 'Die Wertepaare sind', 'tmh', 32) + satz(mx, 470, P.grund, 'tmh', 32);
   s += urteil(P.pre + 'u', mx, 534, P.urt);
   if (P.zus && vis(P.pre + 'z')) s += satz(mx, 590, P.zus, 'tmh', 32);
@@ -358,7 +364,7 @@ function a4Fig() {
   s += koord(K4R) + tt(kx(K4R, 12.2) + 4, 440 + 30, 'x', 'ta', 26) + tt(668 + 26, ky(K4R, 10) - 8, 'y', 'ta', 26);
   const kurve = []; for (let x = 1; x <= 8.001; x += 0.1) kurve.push([x, 8 / x]);
   s += zug(K4R, kurve, 'var(--fg)') + HYP.map(([x, y]) => kreuz(kx(K4R, x), ky(K4R, y), 'var(--fg)')).join('');
-  HYP.forEach(([x, y], i) => { if (vis('p' + i)) s += tt(kx(K4R, x) + 20, ky(K4R, y) - 20, `${zr(x)} · ${zb(y)} = 8`, 'tz', 28, 'start'); });
+  HYP.forEach(([x, y], i) => { if (vis('p' + i)) s += rechnung(kx(K4R, x) + 20, ky(K4R, y) - 20, [[x, 'zr'], ['·'], [y, 'zb'], ['='], ['8']], 28, 'start'); });
   if (vis('b1')) s += satz(920, 520, 'Die Wertepaare sind produktgleich.', 'tmh', 32);
   if (vis('b2')) s += satz(920, 564, 'Der Graph ist eine Hyperbel.', 'tmh', 32);
   return s + urteil('b3', 920, 626, 'antiproportional');
