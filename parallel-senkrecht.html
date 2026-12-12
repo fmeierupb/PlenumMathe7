@@ -292,7 +292,7 @@ function gitter() {
 // Achsen schrittweise: 1 x-Achse, 2 Zahlen auf der x-Achse, 3 y-Achse, 4 Zahlen auf der y-Achse, 5 Ursprung
 function achsen(k = 5) {
   let s = '';
-  if (k >= 1) s += pfeil(K(-0.3, 0), K(XM + 0.6, 0), 'ax', 'axf') + text(P(K(XM + 0.6, 0).x - 6, O.y + 34), 'x');
+  if (k >= 1) s += pfeil(K(-0.3, 0), K(XM + 0.6, 0), 'ax', 'axf') + text(P(K(XM + 0.6, 0).x - 10, O.y - 28), 'x');
   if (k >= 2) for (let i = 1; i <= XM; i++) s += seg(K(i, 0.12), K(i, -0.12), 'ax') + text(P(K(i, 0).x, O.y + 30), i, 'ts');
   if (k >= 3) s += pfeil(K(0, -0.3), K(0, YM + 0.6), 'ax', 'axf') + text(P(O.x + 28, K(0, YM + 0.6).y + 10), 'y');
   if (k >= 4) for (let j = 1; j <= YM; j++) s += seg(K(0.12, j), K(-0.12, j), 'ax') + text(P(O.x - 26, K(0, j).y), j, 'ts');
