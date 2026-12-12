@@ -410,7 +410,7 @@ const STEPS = [
     eq: () => `<div>${kp('P', 'x', 'y')}</div><div>${kp('P', 4, 3)}</div>` },
   { t: 'x und y nicht vertauschen', rv: 6, fig: () => gitter() + achsen() + punkte(RS, sub),
     txt: () => sub >= 6 ? 'Vertauscht man x und y, landet man an einer ganz anderen Stelle.' : 'Liegen R(2 | 5) und S(5 | 2) an derselben Stelle?',
-    eq: () => RS.slice(0, Math.ceil(sub / 3)).map(pk).join(' &nbsp;&nbsp; ') },
+    eq: () => RS.slice(0, Math.ceil(sub / 3)).map(([l, x, y, c]) => kp(kg(c, l), x, y)).join(' &nbsp;&nbsp; ') },
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
