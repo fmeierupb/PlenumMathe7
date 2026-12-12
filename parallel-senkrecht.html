@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mathe 7">
+<meta name="theme-color" content="#0f766e">
+<title>Parallel, senkrecht und Koordinatensystem</title>
+<style>
+:root{--bg:#fbfaf6;--fg:#161a22;--mut:#9aa0ad;--line:#d9d7cf;--c1:#2563eb;--c2:#f08a00;--c3:#12a150;--btn:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--btn:#1f242d}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--btn:#1f242d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+h1{margin:0;font-size:clamp(26px,4.2vw,52px);line-height:1.15;min-height:1.2em}
+#fig{flex:1;min-height:0;width:100%;touch-action:none}
+#txt{font-size:clamp(18px,2.6vw,32px);min-height:1.4em;text-align:center}
+#eq{font-size:clamp(22px,3.6vw,44px);font-weight:700;min-height:1.4em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.35}
+#eq .dim{opacity:.4;font-size:.8em}
+#eq .k.c1{color:var(--c1)}#eq .k.c2{color:var(--c2)}#eq .k.c3{color:var(--c3)}#eq .k.cr{color:#d81e1e}#eq .k.n{color:var(--mut)}
+footer{display:flex;gap:10px;align-items:center;margin-top:10px}
+#extras{display:flex;gap:10px;margin:0 auto}
+button{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.3}
+#menu{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;text-decoration:none}
+#fs svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#fs .fo,html.fs #fs .fi{display:none}
+html.fs #fs .fo{display:inline}
+#cnt{color:var(--mut);font-size:clamp(14px,1.6vw,20px);min-width:3.5em;text-align:center}
+#next{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:700;margin-left:auto}
+footer{flex-wrap:wrap;row-gap:8px}
+#extras{flex-wrap:wrap;justify-content:center}
+#extras:empty{display:none}
+body.ohnetxt #txt{display:none}
+/* Folien mit eng: Die Zeichnung reicht von der Überschrift bis zur Knopfleiste. Text und Schritte liegen unten darüber.
+   Linien und Kreise laufen ungeschnitten unter Überschrift, Textzeilen und Knopfleiste durch. */
+body.eng{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;padding-top:0;padding-bottom:0}
+body.eng>*{grid-column:1}
+body.eng h1{grid-row:1;position:relative;z-index:1;padding-top:12px}
+body.eng #fig{grid-row:2/5;height:100%;overflow:visible;position:relative;z-index:0}
+body.eng #txt{grid-row:3;position:relative;z-index:1}
+body.eng #eq{grid-row:4;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none}
+body.eng #txt:empty{display:none}
+body.eng footer{grid-row:5;position:relative;z-index:1;margin-top:0;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+/* Handy hochkant: Zusatzknöpfe in eine eigene Zeile, Zurück nur als Pfeil. Was trotzdem nicht passt, bricht um, statt aus dem Bild zu rutschen. */
+@media (max-width:700px){#extras{order:9;flex-basis:100%;margin:0}#next{margin-left:auto}footer{gap:8px}button,#menu{padding:10px 12px}#cnt{min-width:0}}
+@media (max-width:420px){#prev .lbl{display:none}}
+svg .ln{stroke:var(--fg);stroke-width:5;stroke-linecap:round;fill:none}
+svg .thin{stroke:var(--fg);stroke-width:3;stroke-linecap:round;fill:none}
+svg .da{stroke:var(--mut);stroke-width:3;stroke-dasharray:12 9;fill:none}
+svg .hi{stroke:var(--c3);stroke-width:5;stroke-linecap:round;fill:none}
+svg .zk{stroke:var(--c2);stroke-width:3;stroke-dasharray:10 8;fill:none}
+/* Zirkelbögen in der Farbe ihrer Ecke: A rot, B lila, C orange */
+svg .zA,svg .zB,svg .zC{stroke-width:3.5;stroke-dasharray:10 8;fill:none}
+svg .zA{stroke:#d81e1e}svg .zB{stroke:#8b3fd1}svg .zC{stroke:#e08a00}
+svg .fA{fill:#d81e1e}svg .fB{fill:#8b3fd1}svg .fC{fill:#e08a00}
+svg text.fA,svg text.fB,svg text.fC{font:700 30px system-ui,sans-serif}
+svg .wd{stroke:none}
+svg .n{fill:var(--mut);opacity:.3}
+svg .c1{fill:var(--c1);opacity:.62}
+svg .c2{fill:var(--c2);opacity:.62}
+svg .c3{fill:var(--c3);opacity:.62}
+svg .cr{fill:#d81e1e;opacity:.62}
+svg .tx{fill:var(--fg);font:700 30px system-ui,sans-serif}
+svg .ts{fill:var(--mut);font:600 24px system-ui,sans-serif}
+svg .tr{fill:#d81e1e}
+svg .tc1{fill:var(--c1)}
+svg .tc3{fill:var(--c3)}
+svg .pt{fill:var(--fg)}
+svg .mk{fill:var(--c3)}
+svg .hd{fill:var(--c1);opacity:.28}
+svg .ip{fill:var(--c2)}
+svg .hs{fill:var(--mut);opacity:.55}
+svg .pool{fill:var(--c1);opacity:.25;stroke:var(--c1);stroke-width:3}
+/* Steinrand um den Goldfischteich. Der Rand berührt den Zaun, das Wasser liegt innen. */
+svg .scherbe{fill:var(--mut);opacity:.3;stroke:var(--fg);stroke-width:2}
+svg .wasser{fill:#4a9fe0;opacity:.55}
+svg .welle{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.8}
+svg .stein{fill:var(--mut);opacity:.75}
+svg .fisch{fill:#f08a24}
+svg .brett{fill:#c8955c;opacity:.45}
+svg .tisch{fill:#a0632d;opacity:.55;stroke:var(--fg);stroke-width:3}
+svg .prand{fill:var(--mut);opacity:.35;stroke:var(--mut);stroke-width:2}
+svg .grass{fill:var(--c3);opacity:.12}
+svg .fence{stroke:#8a5a2b;stroke-width:7;stroke-linejoin:round;fill:none}
+svg .gr{stroke:var(--mut);stroke-width:1;opacity:.45}
+svg .ax{stroke:var(--fg);stroke-width:3.5;fill:none}
+svg .axf{fill:var(--fg)}
+svg .px{stroke:var(--c1);stroke-width:5;stroke-linecap:round;fill:none}
+svg .pxf{fill:var(--c1)}
+svg .py{stroke:var(--c3);stroke-width:5;stroke-linecap:round;fill:none}
+svg .pyf{fill:var(--c3)}
+svg .meer{fill:#4a9fe0;opacity:.25}
+svg .insel{fill:#e2c27a;opacity:.85;stroke:#b8954a;stroke-width:3}
+svg .schatz{stroke:#d81e1e;stroke-width:8;stroke-linecap:round}
+svg .palme{fill:var(--c3);opacity:.8}
+svg .stamm{stroke:#8a5a2b;stroke-width:7;stroke-linecap:round}
+svg .strasse{stroke:#c9c4b5;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;fill:none}
+svg .geb{fill:#8d8f96;opacity:.75}
+svg .hof{fill:#cfc6b0;opacity:.8}
+svg .wald{fill:#3f8f4e;opacity:.45}
+svg .bahn{fill:#d0573c;opacity:.7}
+svg .rasen{fill:#4caf50;opacity:.55}
+svg .grad{stroke:#fff;stroke-width:2.5;opacity:.85;stroke-dasharray:8 6}
+svg .gradw{stroke:#ffd84d;stroke-width:4;stroke-dasharray:12 8}
+svg .pin{fill:#d81e1e;stroke:#fff;stroke-width:3}
+svg .sn{fill:var(--fg);font:600 22px system-ui,sans-serif;opacity:.75}
+svg .ms{stroke:var(--c3);stroke-width:4;fill:none}
+svg .ucirc{stroke:var(--c1);stroke-width:4;fill:none}
+svg .bad{stroke:#d81e1e;stroke-width:3;stroke-dasharray:10 8;fill:none}
+svg .wood{fill:#b5833c;opacity:.55}
+svg .rail{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
+svg .rail1{stroke:var(--c1);stroke-width:10;stroke-linecap:round}
+svg .lab{fill:var(--bg);opacity:.9}
+svg .tm{fill:var(--fg);font:700 26px system-ui,sans-serif}
+svg .tn{fill:var(--fg);font:600 24px system-ui,sans-serif}
+svg .g1{stroke:var(--c1);stroke-width:6;stroke-linecap:round;fill:none}
+svg .g2{stroke:var(--c2);stroke-width:6;stroke-linecap:round;fill:none}
+svg .grot{stroke:#d81e1e;stroke-width:6;stroke-linecap:round;fill:none}
+svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<svg id="fig" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="txt"></div>
+<div id="eq"></div>
+<footer>
+  <a id="menu" href="./#geometrie">Menü</a><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="prev" aria-label="Zurück">‹<span class="lbl"> Zurück</span></button><span id="cnt"></span>
+  <div id="extras"></div>
+  <button id="next">Weiter ›</button>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const P = (x, y) => ({ x, y });
+const M = P(400, 260);
+// Winkel mathematisch: gegen den Uhrzeigersinn, 0° zeigt nach rechts.
+const pol = (r, w, c = M) => P(c.x + r * Math.cos(rad(w)), c.y - r * Math.sin(rad(w)));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const dirOf = (c, p) => (deg(Math.atan2(-(p.y - c.y), p.x - c.x)) + 360) % 360;
+const f = n => n.toFixed(1);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+// Gradzahl in der Farbe ihres Winkelbogens (Klasse wie beim wedge)
+const kz = (c, v) => `<span class="k ${c}">${v}°</span>`;
+// Winkelname in der Farbe seines Bogens
+const kg = (c, s) => `<span class="k ${c}">${s}</span>`;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lines = (arr, n = arr.length) => arr.slice(0, n).map((l, i) => `<div class="${i < n - 1 ? 'dim' : ''}">${l}</div>`).join('');
+const text = (p, s, c = 'tx') => `<text class="${c}" x="${f(p.x)}" y="${f(p.y)}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+const seg = (p, q, c = 'ln') => `<line class="${c}" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(q.x)}" y2="${f(q.y)}"/>`;
+const dot = (p, r = 8, c = 'pt') => `<circle class="${c}" cx="${f(p.x)}" cy="${f(p.y)}" r="${r}"/>`;
+const circ = (m, r, c = 'thin') => `<circle class="${c}" cx="${f(m.x)}" cy="${f(m.y)}" r="${f(r)}"/>`;
+const handle = p => `<circle class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="22"/>` + dot(p, 8);
+const poly = (ps, c = 'ln') => `<polygon class="${c}" points="${ps.map(p => f(p.x) + ',' + f(p.y)).join(' ')}"/>`;
+// Gerade durch p mit Richtung w, über das Bild hinaus verlängert.
+const xline = (p, w, c = 'ln') => seg(pol(900, w, p), pol(900, w + 180, p), c);
+// Winkelfläche gegen den Uhrzeigersinn von a1 nach a2, Beschriftung außerhalb des Bogens.
+function wedge(c, a1, a2, r, cls, label, tcls = 'tx', cap = 250) {
+  let d = ((a2 - a1) % 360 + 360) % 360; if (d === 0 && a2 !== a1) d = 360; if (d <= 0) return '';
+  const p1 = pol(r, a1, c), p2 = pol(r, a1 + d, c);
+  let s = d >= 360 ? `<circle class="wd ${cls}" cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"/>`
+    : `<path class="wd ${cls}" d="M${f(c.x)} ${f(c.y)}L${f(p1.x)} ${f(p1.y)}A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${f(p2.x)} ${f(p2.y)}Z"/>`;
+  if (label) {
+    const half = String(label).length * 8.5 + 8;
+    const lr = Math.min(cap, Math.max(r + 40, half / Math.tan(rad(Math.min(d, 178) / 2))));
+    s += text(pol(lr, a1 + d / 2, c), label, tcls);
+  }
+  return s;
+}
+// Innenwinkel an Ecke v zwischen den Strahlen zu p und q (kleinerer Winkel).
+function inner(v, p, q, r, cls, label, tcls, cap) {
+  let a1 = dirOf(v, p), a2 = dirOf(v, q);
+  if (((a2 - a1) % 360 + 360) % 360 > 180) [a1, a2] = [a2, a1];
+  return wedge(v, a1, a2, r, cls, label, tcls, cap);
+}
+const angleAt = (v, p, q) => { const d = Math.abs(dirOf(v, p) - dirOf(v, q)); return d > 180 ? 360 - d : d; };
+const cm = px => (Math.round(px / 5) / 10).toFixed(1).replace('.', ',');
+// Beschriftung eines Innenwinkels außen an der Ecke v, damit sie auch bei spitzen Winkeln lesbar bleibt.
+function outLab(v, p, q, s, cls = 'tx') {
+  const a1 = dirOf(v, p), a2 = dirOf(v, q), d = ((a2 - a1) % 360 + 360) % 360;
+  const w = (d <= 180 ? a1 + d / 2 : a2 + (360 - d) / 2) + 180, ux = Math.cos(rad(w)), uy = Math.sin(rad(w)), hw = 8.5 * String(s).length;
+  const pt = pol(26 + hw * Math.abs(ux) + 16 * Math.abs(uy), w, v);
+  return text(P(clamp(pt.x, hw + 6, 794 - hw), clamp(pt.y, 18, 502)), s, cls);
+}
+
+// Zeichen für den rechten Winkel an v zwischen den Richtungen w und w + 90°: Winkelbogen mit Punkt, wie im Schulbuch.
+function rmark(v, w, s = 24, c = 'thin') {
+  const r = s * 1.25, a = pol(r, w, v), b = pol(r, w + 90, v), d = pol(r * 0.6, w + 45, v);
+  return `<path class="${c}" d="M${f(a.x)} ${f(a.y)}A${r} ${r} 0 0 0 ${f(b.x)} ${f(b.y)}"/><circle cx="${f(d.x)}" cy="${f(d.y)}" r="${s > 30 ? 5 : 4}" style="fill:var(--fg)"/>`;
+}
+// Abstand von p zur Strecke a b
+function dSeg(p, a, b) {
+  const vx = b.x - a.x, vy = b.y - a.y, t = clamp(((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy), 0, 1);
+  return Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy);
+}
+const join = arr => arr.filter(Boolean).join(' &nbsp;&nbsp; ');
+// ---------- Bahngleis: parallel und senkrecht ----------
+// Gleis von oben: Schwellen aus Holz, darauf zwei Schienen. Regelspur 1435 mm (BOA NRW § 6), Meterspur 1000 mm.
+const R1 = 190, R2 = 330;
+// Markierte Schwellen. Vor dem ersten Antippen zeigt das Aufdecken die Schwelle bei x = 300.
+let sl = new Set(), touched = false;
+const marked = () => touched ? sl : vis('sleeper') ? new Set([300]) : new Set();
+function trackFig() {
+  const r = vis('rails');
+  let s = '';
+  for (let x = 60; x <= 740; x += 80) s += `<rect class="wood" x="${x - 13}" y="150" width="26" height="220" rx="3"/>`;
+  s += seg(P(30, R1), P(770, R1), r ? 'rail1' : 'rail') + seg(P(30, R2), P(770, R2), r ? 'rail1' : 'rail');
+  marked().forEach(x => { s += seg(P(x, 150), P(x, 370), 'g2') + rmark(P(x, R1), 0, 24); });
+  if (!r) return s;
+  [180, 580].forEach(x => {
+    s += seg(P(x, R1 + 10), P(x, R2 - 10), 'da') + seg(P(x - 9, R1 + 10), P(x + 9, R1 + 10), 'thin') + seg(P(x - 9, R2 - 10), P(x + 9, R2 - 10), 'thin');
+    s += `<rect class="lab" x="${x + 10}" y="${(R1 + R2) / 2 - 18}" width="112" height="36" rx="6"/>` + text(P(x + 66, (R1 + R2) / 2), '1435 mm', 'tn');
+  });
+  s += text(P(400, 425), 'Regelspur (Normalspur): 1435 mm, z. B. Deutsche Bahn', 'tn') + text(P(400, 468), 'Meterspur: 1000 mm, z. B. Stadtbahn Bielefeld', 'tn');
+  return s;
+}
+// Schiene antippen: parallel. Schwelle antippen: diese Schwelle wird markiert, senkrecht.
+const trackHit = p => Math.abs(p.y - R1) < 26 || Math.abs(p.y - R2) < 26 ? 'rails' : null;
+// Jede Schwelle einzeln an- und abwählen, beliebig viele.
+function trackTap(w, p) {
+  const x = 60 + 80 * Math.round((p.x - 60) / 80);
+  if (!(p.y > 140 && p.y < 380 && x >= 60 && x <= 740 && Math.abs(p.x - x) < 28)) return;
+  if (!touched) { sl = marked(); touched = true; }
+  if (sl.has(x)) sl.delete(x); else sl.add(x);
+  if (!shown) { if (sl.size) opened.add('sleeper'); else opened.delete('sleeper'); }
+}
+
+// ---------- Geraden erkennen ----------
+// f ∥ g, h senkrecht zu beiden. j und k kommen sich nach rechts immer näher und schneiden sich in S.
+const yd = x => 320 + 0.1 * (x - 150), ye = x => 440 - 0.1 * (x - 150), S2 = P(750, 380);
+// Abstand zwischen zwei Punkten übereinander, mit Endstrichen und Länge in cm (50 Bildpunkte = 1 cm). Beschriftung rechts oder unten.
+const gap = (x, y1, y2, below) => seg(P(x, y1 + 6), P(x, y2 - 6), 'da') + seg(P(x - 9, y1 + 6), P(x + 9, y1 + 6), 'thin') + seg(P(x - 9, y2 - 6), P(x + 9, y2 - 6), 'thin')
+  + text(below ? P(x, y2 + 30) : P(x + 44, (y1 + y2) / 2), cm(y2 - y1) + ' cm', 'tn');
+const LN = [[P(60, 120), P(740, 120), 'par'], [P(60, 220), P(740, 220), 'par'], [P(110, 50), P(110, 490), 'perp'],
+  [P(150, yd(150)), P(785, yd(785)), 'cut'], [P(150, ye(150)), P(785, ye(785)), 'cut']];
+function linesFig() {
+  const on = { par: vis('par'), perp: vis('perp'), cut: vis('cut') }, col = { par: 'g1', perp: 'g2', cut: 'grot' };
+  let s = LN.map(([a, b, k]) => seg(a, b, on[k] ? col[k] : 'ln')).join('');
+  s += text(P(770, 120), 'f') + text(P(770, 220), 'g') + text(P(138, 62), 'h') + text(P(150, 294), 'j') + text(P(150, 468), 'k');
+  if (on.perp) s += rmark(P(110, 120), 0, 22) + rmark(P(110, 220), 0, 22);
+  if (on.par) s += gap(400, 120, 220) + gap(680, 120, 220);
+  if (on.cut) {
+    [250, 375, 500, 625].forEach(x => { s += gap(x, yd(x), ye(x), 1); });
+    s += dot(S2, 8) + text(P(705, 342), 'Schnittpunkt', 'tm');
+  }
+  return s;
+}
+// f oder g antippen: parallel. h antippen: senkrecht. j oder k antippen: Schnittpunkt.
+function linesHit(p) {
+  let best = null, bd = 32;
+  LN.forEach(([a, b, k]) => { const d = dSeg(p, a, b); if (d < bd) { bd = d; best = k; } });
+  return best;
+}
+
+
+// ---------- Koordinatensystem ----------
+// Ursprung O und Einheit U in Bildpunkten. Eine Einheit sind 1 cm, also zwei Kästchen im Heft.
+const O = P(70, 470), U = 56, XM = 12, YM = 7;
+const K = (x, y) => P(O.x + x * U, O.y - y * U);
+// Pfeil von p nach q mit Spitze
+function pfeil(p, q, cl, fl) {
+  const w = dirOf(p, q), a = pol(18, w + 150, q), b = pol(18, w - 150, q);
+  return seg(p, pol(10, w + 180, q), cl) + poly([q, a, b], fl);
+}
+// Kästchengitter in halben Einheiten, wie Karopapier
+function gitter() {
+  let s = '';
+  for (let i = 0; i <= XM * 2 + 1; i++) s += seg(K(i / 2, -0.5), K(i / 2, YM + 0.5), 'gr');
+  for (let j = -1; j <= YM * 2 + 1; j++) s += seg(K(-0.5, j / 2), K(XM + 0.5, j / 2), 'gr');
+  return s;
+}
+// Achsen schrittweise: 1 x-Achse, 2 Zahlen auf der x-Achse, 3 y-Achse, 4 Zahlen auf der y-Achse, 5 Ursprung
+function achsen(k = 5) {
+  let s = '';
+  if (k >= 1) s += pfeil(K(-0.3, 0), K(XM + 0.6, 0), 'ax', 'axf') + text(P(K(XM + 0.6, 0).x - 6, O.y + 34), 'x');
+  if (k >= 2) for (let i = 1; i <= XM; i++) s += seg(K(i, 0.12), K(i, -0.12), 'ax') + text(P(K(i, 0).x, O.y + 30), i, 'ts');
+  if (k >= 3) s += pfeil(K(0, -0.3), K(0, YM + 0.6), 'ax', 'axf') + text(P(O.x + 28, K(0, YM + 0.6).y + 10), 'y');
+  if (k >= 4) for (let j = 1; j <= YM; j++) s += seg(K(0.12, j), K(-0.12, j), 'ax') + text(P(O.x - 26, K(0, j).y), j, 'ts');
+  if (k >= 5) s += dot(O, 8) + text(P(O.x - 24, O.y + 30), '0', 'ts') + text(P(O.x - 30, O.y - 26), 'O');
+  return s;
+}
+const lab = (p, l, dx = 26, dy = -24) => text(P(p.x + dx, p.y + dy), l);
+// Punkt eintragen: 1 nach rechts, 2 nach oben, 3 Punkt
+function eintragen(x, y, l, k) {
+  let s = '';
+  if (k >= 1) s += pfeil(O, K(x, 0), 'px', 'pxf') + text(P(K(x / 2, 0).x, O.y - 24), x, 'tx tc1');
+  if (k >= 2) s += pfeil(K(x, 0), K(x, y), 'py', 'pyf') + text(P(K(x, 0).x + 26, K(0, y / 2).y), y, 'tx tc3');
+  if (k >= 3) s += dot(K(x, y), 9) + lab(K(x, y), l);
+  return s;
+}
+// Punkt ablesen: 1 Linie zur x-Achse, 2 Linie zur y-Achse
+function ablesen(x, y, l, k) {
+  let s = '';
+  if (k >= 1) s += seg(K(x, y), K(x, 0), 'da') + dot(K(x, 0), 7, 'pxf') + text(P(K(x, 0).x, O.y - 24), x, 'tx tc1');
+  if (k >= 2) s += seg(K(x, y), K(0, y), 'da') + dot(K(0, y), 7, 'pyf') + text(P(O.x + 24, K(0, y).y - 22), y, 'tx tc3');
+  return s + dot(K(x, y), 9) + lab(K(x, y), l);
+}
+const kp = (l, x, y) => `${l}(${kg('c1', x)} | ${kg('c3', y)})`;
+
+// Mehrere Punkte nacheinander eintragen. Je Punkt drei Schritte: nach rechts, nach oben, Punkt.
+// Die bunten Pfeile stehen nur beim Punkt, der gerade dran ist. Fertige Punkte bleiben als Punkt stehen.
+function punkte(P, k, labs) {
+  const cur = k > 0 && k <= P.length * 3 ? Math.ceil(k / 3) - 1 : -1;
+  return P.map(([l, x, y], i) => {
+    const st = Math.max(0, Math.min(3, k - 3 * i));
+    if (i === cur) return eintragen(x, y, l, st).replace(lab(K(x, y), l), labs ? labs(i, x, y, l) : lab(K(x, y), l));
+    return st >= 3 ? dot(K(x, y), 9) + (labs ? labs(i, x, y, l) : lab(K(x, y), l)) : '';
+  }).join('');
+}
+const RS = [['R', 2, 5], ['S', 5, 2]];
+// ---------- Eine Figur zeichnen ----------
+const VR = [['A', 2, 1], ['B', 9, 1], ['C', 9, 5], ['D', 2, 5]];
+// Schritte 1 bis 3: A eintragen (nach rechts, nach oben, Punkt). 4 bis 6: B, C und D. 7: verbinden. 8: Fachbegriff.
+function viereck(k) {
+  let s = gitter() + achsen();
+  if (k >= 7) s += poly(VR.map(([, x, y]) => K(x, y)));
+  const lb = (i, x, y, l) => lab(K(x, y), l, i === 0 || i === 3 ? -26 : 26, i < 2 ? 30 : -26);
+  VR.forEach(([l, x, y], i) => {
+    const st = i === 0 ? Math.min(3, k) : k >= 3 + i ? 3 : 0, cur = i === 0 ? k <= 3 : k === 3 + i;
+    if (st) s += cur ? eintragen(x, y, l, st).replace(lab(K(x, y), l), lb(i, x, y, l)) : dot(K(x, y), 9) + lb(i, x, y, l);
+  });
+  if (k >= 8) s += text(K(5.5, 3), 'Rechteck');
+  return s;
+}
+
+// ---------- Merkkasten und Aufgaben ----------
+function merk() {
+  const t = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dominant-baseline="central" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
+  const b = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
+  // Nach den Formeln stehen Spiegelstriche untereinander, danach die Beschriftung.
+  const z = (y, fo, be) => t(48, y, fo, 44, 700) + t(262, y, '–', 40) + t(306, y, be, 37);
+  let s = `<rect class="merkbox" x="14" y="12" width="1032" height="330" rx="16"/>`;
+  s += z(80, 'f ∥ g', 'parallel, überall gleicher Abstand') + z(177, 'h ⊥ f', 'senkrecht, rechter Winkel');
+  s += z(274, `P(${b('c1', 4)} | ${b('c3', 3)})`, `erst ${b('c1', 4)} nach rechts, dann ${b('c3', 3)} nach oben`);
+  return s + t(48, 426, 'Aufgaben im Heft', 48, 700) + t(48, 500, 'Buch S. 60 Nr. 1, 2', 42);
+}
+
+const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in gleichen Abständen. Eine Einheit sind 1 cm, also zwei Kästchen.', 'Die y-Achse geht nach oben.', 'Auf ihr stehen die Zahlen genauso.', 'Wo sich die Achsen schneiden, ist der Ursprung O. Dort beginnen beide Achsen bei 0.'];
+const STEPS = [
+  { t: 'Ein Bahngleis', vb: '15 132 770 362', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
+    txt: () => done() ? 'Die Schienen haben überall 1435 mm Abstand, sie sind parallel. Die Schwellen liegen senkrecht zu den Schienen.' : 'Ein Bahngleis von oben. Was fällt an den Schienen und Schwellen auf?',
+    eq: () => join([vis('rails') && 'Schiene 1 ∥ Schiene 2', marked().size > 0 && 'Schwelle ⊥ Schiene']),
+    each: m => m({ txt: 'Die Schienen haben überall 1435 mm Abstand, sie sind parallel. Die Schwellen liegen senkrecht zu den Schienen.', eq: 'Schiene 1 ∥ Schiene 2 &nbsp;&nbsp; Schwelle ⊥ Schiene' }) },
+  { t: 'Parallel oder senkrecht?', seq: 1, parts: ['par', 'perp', 'cut'], hit: linesHit, fig: linesFig,
+    txt: () => done() ? 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.' : 'Welche Geraden sind zueinander parallel, welche senkrecht?',
+    eq: () => join([vis('par') && 'f ∥ g', vis('perp') && 'h ⊥ f &nbsp;&nbsp; h ⊥ g', vis('cut') && 'j, k: nicht parallel']),
+    each: m => m({ txt: 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.', eq: 'f ∥ g &nbsp;&nbsp; h ⊥ f &nbsp;&nbsp; h ⊥ g &nbsp;&nbsp; j, k: nicht parallel' }) },
+  { t: 'Das Koordinatensystem', rv: 5, fig: () => gitter() + achsen(sub), txt: () => sub ? AXT[sub - 1] : 'Wir zeichnen zwei Achsen auf das Karopapier.' },
+  { t: 'Einen Punkt eintragen', rv: 3, fig: () => gitter() + achsen() + eintragen(4, 3, 'P', sub),
+    txt: () => sub >= 3 ? 'Erst x nach rechts, dann y nach oben.' : 'Wo liegt der Punkt P(4 | 3)?',
+    eq: () => kp('P', 4, 3) },
+  { t: 'x und y nicht vertauschen', rv: 6, fig: () => gitter() + achsen() + punkte(RS, sub),
+    txt: () => sub >= 6 ? 'Vertauscht man x und y, landet man an einer ganz anderen Stelle.' : 'Liegen R(2 | 5) und S(5 | 2) an derselben Stelle?',
+    eq: () => RS.slice(0, Math.ceil(sub / 3)).map(([l, x, y]) => kp(l, x, y)).join(' &nbsp;&nbsp; ') },
+  { t: 'Eine Figur zeichnen', rv: 8, fig: () => viereck(sub),
+    txt: () => sub >= 8 ? 'Die Figur ist ein Rechteck.' : sub >= 7 ? 'Welchen Fachbegriff hat die Figur?' : sub >= 6 ? 'Verbinde die Punkte der Reihe nach.' : 'Trage die Punkte ein.',
+    eq: () => VR.map(([l, x, y]) => kp(l, x, y)).join(' &nbsp;&nbsp; ') },
+  { t: 'Das merken wir uns', vb: '0 0 1060 560', fig: merk }
+];
+
+// ---------- Ablauf ----------
+// sub zählt bei Folien mit rv: n die schon aufgedeckten Schritte (1 bis n).
+let step = 0, pair = 0, shown = false, sub = 0, shownStep = -1;
+// Einzeln antippbare Lösungen: st.parts nennt die Teile, st.hit(p) liefert den getroffenen Teil.
+let opened = new Set();
+const vis = k => shown || opened.has(k);
+const done = (st = STEPS[step]) => (shown && sub >= (st.rv || 1)) || !!(st.parts && st.parts.every(k => opened.has(k)));
+function flip(k) {
+  if (shown) { shown = false; opened = new Set(STEPS[step].parts); }
+  if (opened.has(k)) opened.delete(k); else opened.add(k);
+}
+const txv = x => (typeof x === 'function' ? x() : x) || '';
+function put(st, o = {}) {
+  $('title').textContent = o.t ?? txv(st.t);
+  $('txt').textContent = o.txt ?? txv(st.txt);
+  $('eq').innerHTML = o.eq ?? (st.eq ? st.eq() : '');
+}
+// Überschrift, Text und Rechnung bekommen gleich beim Betreten der Folie den Platz ihres vollsten Zustands.
+// So bleibt die Zeichnung gleich groß, wenn unten Schritte dazukommen. st.each(m) misst weitere Zustände.
+const BOX = ['title', 'txt', 'eq'];
+// Folien mit gleichem grp (eine Herleitung über mehrere Folien) teilen sich den Platz des längsten Stands.
+function reserve(st) {
+  const keep = [shown, sub], hi = BOX.map(() => 0);
+  BOX.forEach(id => { $(id).style.minHeight = ''; });
+  const m = (o, g = st) => { put(g, o); BOX.forEach((id, i) => { hi[i] = Math.max(hi[i], $(id).offsetHeight); }); };
+  for (const g of st.grp ? STEPS.filter(s => s.grp === st.grp) : [st]) {
+    for (let i = 0; i <= (g.rv || 0); i++) { shown = i > 0; sub = i; m(undefined, g); }
+    [shown, sub] = keep;
+    if (g.each) g.each(o => m(o, g));
+  }
+  m();
+  BOX.forEach((id, i) => { $(id).style.minHeight = hi[i] + 'px'; });
+}
+// Was trotzdem größer wird, behält seinen Platz bis zur nächsten Folie.
+const grow = () => BOX.forEach(id => { const e = $(id), h = e.offsetHeight; if (h > parseFloat(e.style.minHeight || 0)) e.style.minHeight = h + 'px'; });
+// Folien mit eng: Die Zeichnung reicht bis zur Knopfleiste. Der Ausschnitt vb kommt ganz über die Schritte darunter,
+// der übrige Platz zeigt, was über den Ausschnitt hinausläuft.
+function engVb(st) {
+  const g = $('fig').getBoundingClientRect(), unten = ($('txt').offsetHeight ? $('txt') : $('eq')).getBoundingClientRect().top;
+  const [x, y, w, h] = st.vb.split(' ').map(Number), sc = Math.min(g.width / w, (unten - g.top - 6) / h);
+  if (!(sc > 0)) return;
+  const W = g.width / sc, H = g.height / sc;
+  $('fig').setAttribute('viewBox', `${f(x - (W - w) / 2)} ${f(y)} ${f(W)} ${f(H)}`);
+}
+function render() {
+  const st = STEPS[step];
+  if (shownStep !== step) { document.body.classList.toggle('eng', !!st.eng); document.body.classList.toggle('ohnetxt', !st.txt); reserve(st); }
+  $('fig').setAttribute('viewBox', (typeof st.vb === 'function' ? st.vb() : st.vb) || '0 0 800 520');
+  // Beim Folienwechsel das Bild ganz leeren und neu aufbauen lassen. Safari auf dem iPad lässt sonst Reste der vorigen Folie stehen.
+  if (shownStep !== step) { const g = $('fig'); g.innerHTML = ''; g.style.display = 'none'; void g.offsetHeight; g.style.display = ''; }
+  // Vollflächiger Hintergrund als erstes Element: Safari auf dem iPad zeichnet so bei jedem Schritt das ganze Bild neu und lässt keine Reste stehen.
+  $('fig').innerHTML = '<rect x="-4000" y="-4000" width="9000" height="9000" style="fill:var(--bg)"/>' + st.fig();
+  put(st); grow();
+  if (st.eng) engVb(st);
+  if (shownStep !== step) {
+    shownStep = step;
+    $('extras').innerHTML = (st.btns || []).map((b, i) => `<button data-b="${i}">${b.l}</button>`).join('');
+    $('cnt').textContent = `${step + 1} / ${STEPS.length}`;
+  }
+  $('prev').disabled = step === 0 && !(shown && sub > 0) && !(st.seq && opened.size);
+  $('next').disabled = step === STEPS.length - 1 && !((st.rv || st.seq) && !done(st));
+  const bs = $('extras').children || [];
+  for (let i = 0; i < bs.length; i++) bs[i].disabled = !!(st.btns[i].dis && st.btns[i].dis());
+}
+// end: beim Zurückgehen auf der vorigen Folie mit allen Schritten aufgedeckt landen.
+function go(d, end) {
+  const n = step + d; if (n < 0 || n >= STEPS.length) return;
+  step = n; pair = 0; shown = false; sub = 0; opened = new Set();
+  if (typeof onGo === 'function') onGo();
+  if (STEPS[step].enter) STEPS[step].enter();
+  if (end && STEPS[step].seq) opened = new Set(STEPS[step].parts);
+  else if (end && STEPS[step].rv) { shown = true; sub = STEPS[step].rv; }
+  render();
+}
+// Zurück nimmt immer nur einen Schritt zurück. Erst am Anfang einer Folie geht es zur vorigen.
+const back = () => {
+  const st = STEPS[step];
+  if (st.seq && opened.size) { opened.delete([...st.parts].reverse().find(k => opened.has(k))); if (st.open) st.open(); render(); }
+  else if (st.rv && shown && sub > 0) { sub--; shown = sub > 0; render(); } else go(-1, true);
+};
+$('prev').addEventListener('click', back);
+// Bei Folien mit verdecktem Ergebnis deckt jeder Druck einen Schritt auf, danach geht es weiter.
+// Folien mit seq: Weiter deckt die Teile einzeln in ihrer Reihenfolge auf.
+const fwd = () => {
+  const st = STEPS[step];
+  if (st.seq && !done(st)) { if (shown) { shown = false; opened = new Set(st.parts); } opened.add(st.parts.find(k => !opened.has(k))); if (st.open) st.open(); render(); }
+  else if (st.rv && !done(st)) { shown = true; sub = Math.min(st.rv, sub + 1); render(); } else go(1);
+};
+addEventListener('resize', () => { shownStep = -1; render(); });
+$('next').addEventListener('click', fwd);
+$('extras').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  STEPS[step].btns[+b.dataset.b].f(); render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); fwd(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+});
+
+const fig = $('fig'); let down = false, pend = null;
+// Zeigerposition in Bildkoordinaten, auch wenn das Bild mit Rand eingepasst ist.
+function svgPt(e) {
+  const q = fig.createSVGPoint(); q.x = e.clientX; q.y = e.clientY;
+  const r = q.matrixTransform(fig.getScreenCTM().inverse());
+  return P(r.x, r.y);
+}
+const ctr = st => typeof st.c === 'function' ? st.c() : st.c || M;
+fig.addEventListener('pointerdown', e => {
+  const st = STEPS[step], p = svgPt(e), w = dirOf(ctr(st), p);
+  const k = st.hit && st.hit(p);
+  if (k) {
+    if (!st.drag) { flip(k); return render(); }
+    // Auf ziehbaren Folien entscheidet erst die Bewegung: Tippen deckt auf, Ziehen zieht.
+    pend = { k, p }; try { fig.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return;
+  }
+  if (st.tap) { st.tap(w, p); return render(); }
+  if (!st.drag) return;
+  if (st.down && st.down(p) === false) return;
+  down = true; try { fig.setPointerCapture(e.pointerId); } catch (x) {}
+  st.drag(w, p); render(); e.preventDefault();
+});
+fig.addEventListener('pointermove', e => {
+  const st = STEPS[step];
+  if (pend) {
+    const p = svgPt(e); if (dist(p, pend.p) < 10) return;
+    pend = null; if (st.down && st.down(p) === false) return;
+    down = true; st.drag(dirOf(ctr(st), p), p); return render();
+  }
+  if (down && st.drag) { const p = svgPt(e); st.drag(dirOf(ctr(st), p), p); render(); } });
+const up = () => { if (pend) { flip(pend.k); pend = null; return render(); } if (down) { down = false; const st = STEPS[step]; if (st.up) { st.up(); render(); } } };
+fig.addEventListener('pointerup', up); fig.addEventListener('pointercancel', () => { pend = null; up(); });
+if (typeof onGo === 'function') onGo();
+if (STEPS[0].enter) STEPS[0].enter();
+render();
+// Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
+(() => {
+  const d = document, el = d.documentElement, b = d.getElementById('fs');
+  if (!b) return;
+  // Als App vom Home-Bildschirm gibt es keine Browserleisten. Vollbild brächte dort nur das X oben links.
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (app || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = true; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const want = v => { try { if (v === undefined) return sessionStorage.getItem('fs') === '1'; sessionStorage.setItem('fs', v ? '1' : '0'); } catch (e) { return false; } };
+  const call = (o, f) => { if (!f) return; try { const p = f.call(o); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enter = () => call(el, el.requestFullscreen || el.webkitRequestFullscreen);
+  const exit = () => call(d, d.exitFullscreen || d.webkitExitFullscreen);
+  const toggle = () => { if (on()) { want(false); exit(); } else { want(true); enter(); } };
+  let leaving = false;
+  const sync = () => {
+    const f = on(); el.classList.toggle('fs', f); if (!f) el.classList.remove('wide');
+    b.setAttribute('aria-pressed', f); b.title = f ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  };
+  const change = () => { sync(); if (!on() && !leaving) want(false); };   // mit X oder Esc beendet
+  b.addEventListener('click', toggle);
+  d.addEventListener('fullscreenchange', change);
+  d.addEventListener('webkitfullscreenchange', change);
+  d.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (!b.contains(e.target) && !on() && want()) enter();
+  }, true);
+  d.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggle(); }
+    else if (e.key !== 'Escape' && !on() && want()) enter();
+  });
+  addEventListener('pagehide', () => { leaving = true; });
+  addEventListener('pageshow', () => { leaving = false; sync(); });
+  sync();
+})();
+// App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const u = new URL(a.href);
+  if (a.hasAttribute('download') || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+}, true);
+// Offline: Nach dem ersten Aufruf liegen alle Stunden und Blätter im Speicher.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
