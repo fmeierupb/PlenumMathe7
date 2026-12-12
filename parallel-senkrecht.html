@@ -225,6 +225,7 @@ function trackFig() {
     s += seg(P(x, R1 + 10), P(x, R2 - 10), 'da') + seg(P(x - 9, R1 + 10), P(x + 9, R1 + 10), 'thin') + seg(P(x - 9, R2 - 10), P(x + 9, R2 - 10), 'thin');
     s += `<rect class="lab" x="${x + 10}" y="${(R1 + R2) / 2 - 18}" width="112" height="36" rx="6"/>` + text(P(x + 66, (R1 + R2) / 2), '1435 mm', 'tn');
   });
+  s += text(P(400, 425), 'Regelspur (Normalspur): 1435 mm, z. B. Deutsche Bahn', 'tn') + text(P(400, 468), 'Meterspur: 1000 mm, z. B. Stadtbahn Bielefeld', 'tn');
   return s;
 }
 // Schiene antippen: parallel. Schwelle antippen: diese Schwelle wird markiert, senkrecht.
@@ -393,7 +394,7 @@ const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in glei
 // Buchstaben in der Farbe ihrer Geraden: f und g blau, h gelb, j und k rot
 const GP = `${kg('c1', 'f')} ∥ ${kg('c1', 'g')}`, GS = `${kg('c2', 'h')} ⊥ ${kg('c1', 'f')} &nbsp;&nbsp; ${kg('c2', 'h')} ⊥ ${kg('c1', 'g')}`, GC = `${kg('cr', 'j')}, ${kg('cr', 'k')}: nicht parallel`;
 const STEPS = [
-  { t: 'Ein Bahngleis', vb: '15 132 770 256', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
+  { t: 'Ein Bahngleis', vb: '15 132 770 362', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
     txt: 'Ein Bahngleis von oben. Was fällt an den Schienen und Schwellen auf?',
     eq: () => zl([vis('rails') && ZP, marked().size > 0 && ZS]),
     each: m => m({ eq: zl([ZP, ZS]) }) },
