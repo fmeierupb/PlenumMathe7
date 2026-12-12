@@ -383,11 +383,13 @@ function viereck() {
 
 // ---------- Wo sind wir? ----------
 // Luftbild der Gesamtschule Salzkotten aus Google Maps, 3175 x 1440 Bildpunkte, im Bild 1100 Einheiten breit.
-// Der Punkt liegt bei 51,660460° N und 8,602401° O (Stecknadel in Google Maps), im Luftbild bei (1380 | 909).
-// Maßstab aus der Laufbahn des Stadions: 73 m zwischen den Geraden sind 581 Bildpunkte, also 0,1257 m pro Bildpunkt.
+// Der Punkt liegt bei 51,660460° N und 8,602401° O, im Luftbild bei (1517 | 690).
+// Eingemessen über einen Rechtsklick in Google Maps: 51,660438° N und 8,602410° O liegen im Luftbild bei (1522 | 709).
+// Maßstab 0,1235 m pro Bildpunkt (Zoomstufe 19 bei 1,5-facher Pixeldichte). Der Abstand zum alten Schulpunkt
+// 51,661250° N ergibt 0,1237, die Laufbahn des Stadions mit 73 m zwischen den Geraden 0,1257.
 // Eine Tausendstel Grad Länge sind hier etwa 69 m, eine Tausendstel Grad Breite etwa 111 m.
-const KW = 1100, KE = KW / 3175, KH = 1440 * KE, MPE = 0.1257 / KE;
-const SCH = P(1380 * KE, 909 * KE), LON0 = 8.602401, LAT0 = 51.66046;
+const KW = 1100, KE = KW / 3175, KH = 1440 * KE, MPE = 0.1235 / KE;
+const SCH = P(1517.2 * KE, 689.4 * KE), LON0 = 8.602401, LAT0 = 51.66046;
 const lonX = lon => SCH.x + (lon - LON0) * 69060 / MPE, latY = lat => SCH.y - (lat - LAT0) * 111250 / MPE;
 const komma = (v, n) => v.toFixed(n).replace('.', ',');
 function schulkarte(k) {
