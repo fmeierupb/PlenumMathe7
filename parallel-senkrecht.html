@@ -324,8 +324,8 @@ function punkte(P, k) {
     return st >= 3 ? dot(K(x, y), 9, c) + lab(K(x, y), l, 26, -24, c) : '';
   }).join('');
 }
-// Ab hier sind nicht mehr die Koordinaten farbig, sondern die Punkte: Zeichnung und Schreibweise in derselben Farbe.
-const pk = ([l, x, y, c]) => kg(c, `${l}(${x} | ${y})`);
+// Ab hier sind nicht mehr die Koordinaten farbig, sondern die Punkte. In der Schreibweise trägt nur der Buchstabe die Farbe.
+const pk = ([l, x, y, c]) => `${kg(c, l)}(${x} | ${y})`;
 const RS = [['R', 2, 5, 'fA'], ['S', 5, 2, 'fC']];
 // ---------- Eine Figur zeichnen ----------
 const VR = [['A', 2, 1, 'fA'], ['B', 9, 1, 'fB'], ['C', 9, 5, 'fC'], ['D', 2, 5, 'fD']];
