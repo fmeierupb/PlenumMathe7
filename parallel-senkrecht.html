@@ -412,7 +412,8 @@ const ORT = ['Wo liegt unsere Schule auf der Erde?', `${kg('c1', 'Länge')} nach
 
 // ---------- Merkkasten ----------
 function merk() {
-  const t = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dominant-baseline="central" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
+  // Grundlinie per dy statt dominant-baseline: manche Browser vererben dominant-baseline nicht an tspan, dann rutschen farbige Zahlen nach unten.
+  const t = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dy=".35em" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
   const b = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
   // Nach den Formeln stehen Spiegelstriche untereinander, danach die Beschriftung in zwei Zeilen.
   const z = (y, fo, b1, b2, w1 = 700) => t(56, y - 34, fo, 62, 700) + t(338, y - 34, '–', 52) + t(398, y - 34, b1, 52, w1) + t(398, y + 34, b2, 52);
