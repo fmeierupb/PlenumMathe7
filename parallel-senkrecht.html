@@ -355,7 +355,7 @@ function punkte(P, k) {
   }).join('');
 }
 // Ab hier sind nicht mehr die Koordinaten farbig, sondern die Punkte. In der Schreibweise trägt nur der Buchstabe die Farbe.
-const pk = ([l, x, y, c]) => `${kg(c, l)}(${x} | ${y})`;
+const pk = ([l, x, y, c]) => kp(l, x, y, c, 700, false);
 const RS = [['R', 2, 5, 'fA'], ['S', 5, 2, 'fC']];
 // ---------- Eine Figur zeichnen ----------
 const VR = [['A', 2, 1, 'fA'], ['B', 9, 1, 'fB'], ['C', 9, 5, 'fC'], ['D', 2, 5, 'fD']];
