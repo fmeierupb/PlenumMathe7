@@ -443,7 +443,7 @@ const STEPS = [
   { t: 'Einen Punkt eintragen', rv: 3, fig: () => gitter() + achsen() + eintragen(4, 3, 'P', sub),
     txt: () => sub >= 3 ? 'Erst x nach rechts, dann y nach oben.' : `Wo liegt der Punkt ${kpT('P', 4, 3)}?`,
     eq: () => `${kp('P', 'x', 'y')} &nbsp;&nbsp;&nbsp;&nbsp; ${kp('P', 4, 3)}` },
-  { t: 'x und y nicht vertauschen', rv: 6, fig: () => gitter() + achsen() + punkte(RS, sub),
+  { t: 'x und y nicht vertauschen', rv: 7, fig: () => gitter() + achsen() + punkte(RS, sub),
     txt: () => sub >= 6 ? 'Vertauscht man x und y, landet man an einer ganz anderen Stelle.' : `Liegen ${kpT('R', 2, 5)} und ${kpT('S', 5, 2)} an derselben Stelle?`,
     eq: () => RS.slice(0, Math.ceil(sub / 3)).map(([l, x, y, c]) => kp(l, x, y, c)).join(' &nbsp;&nbsp; ') },
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
