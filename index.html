@@ -39,10 +39,22 @@ html.fs #fs .fo{display:inline}
 #theme .moon,html.dunkel #theme .sun{display:none}
 html.dunkel #theme .moon{display:inline}
 .top .knoepfe{display:flex;gap:10px}
+[hidden]{display:none!important}
+/* Themenwahl: zwei große Kacheln. Farbe bleibt dem Plenum-Knopf vorbehalten. */
+a.thema{display:block;background:var(--card);border-radius:16px;padding:clamp(26px,5vw,44px) 18px;margin-bottom:14px;font-size:clamp(24px,3.4vw,36px);font-weight:700}
+#themen{display:inline-block;margin:0 0 14px;padding:10px 16px;background:var(--card);font-size:clamp(16px,2vw,20px)}
+.leer{color:var(--mut);font-size:clamp(17px,2.1vw,22px);margin:8px 2px}
 </style>
 </head>
 <body>
-<div class="top"><h1>Mathe 7</h1><div class="knoepfe"><button id="theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M5.3 18.7l1.9-1.9M16.8 7.2l1.9-1.9"/></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>
+<a id="themen" href="#" hidden>‹ Themen</a>
+<div class="top"><h1 id="titel">Mathe 7</h1><div class="knoepfe"><button id="theme" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M5.3 18.7l1.9-1.9M16.8 7.2l1.9-1.9"/></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>
+<!-- Themenwahl. Jedes Thema hat seine eigene Liste, erreichbar über ./#zuordnungen und ./#geometrie. -->
+<div class="view" id="v-start">
+<a class="thema" href="#zuordnungen">Zuordnungen</a>
+<a class="thema" href="#geometrie">Geometrie</a>
+</div>
+<div class="view" id="v-zuordnungen" hidden>
 <section><h2>Zweisatz bei proportionalen Zuordnungen</h2><div class="row"><a class="go" href="zweisatz.html">Einführung</a><a href="ab.html?n=ab-zweisatz">Blatt</a></div></section>
 <section><h2>Zweisatz mit Teilen und Dreisatz</h2><div class="row"><a class="go" href="dreisatz.html">Einführung</a><a href="ab.html?n=ab-dreisatz">Blatt</a></div></section>
 <section><h2>Wiederholung Proportionalität und Dreisatz</h2><div class="row"><a class="go" href="dreisatz-wiederholen.html">Plenum</a></div></section>
@@ -51,7 +63,12 @@ html.dunkel #theme .moon{display:inline}
 <!-- Die Checkliste bleibt vor dem Weihnachtsrätsel. Neue Stunden kommen darüber. -->
 <section><h2>Checkliste zur Klassenarbeit</h2><div class="row"><a href="ab.html?n=checkliste-zuordnungen">Blatt</a></div></section>
 <section><h2>Weihnachtsrätsel</h2><div class="row"><a href="ab.html?n=weihnachtsraetsel">Blatt</a><a href="ab.html?n=weihnachtsraetsel-loesung">Lösung</a></div></section>
-<div class="fassung"><span>Fassung <span id="stand">11.12.2026 15:11</span></span><button id="aktualisieren" type="button">Neueste Fassung laden</button><span id="fassung-status"></span></div>
+</div>
+<!-- Geometrie: neue Stunden kommen hier hinein. -->
+<div class="view" id="v-geometrie" hidden>
+<p class="leer">Noch keine Stunden.</p>
+</div>
+<div class="fassung"><span>Fassung <span id="stand">12.12.2026 06:37</span></span><button id="aktualisieren" type="button">Neueste Fassung laden</button><span id="fassung-status"></span></div>
 <script>
 // Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
 (() => {
@@ -77,7 +94,7 @@ html.dunkel #theme .moon{display:inline}
   d.addEventListener('webkitfullscreenchange', change);
   d.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
-    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (a) { if (!a.hasAttribute('download') && a.getAttribute('href')[0] !== '#') leaving = true; return; }
     if (!b.contains(e.target) && !on() && want()) enter();
   }, true);
   d.addEventListener('keydown', e => {
@@ -113,6 +130,18 @@ html.dunkel #theme .moon{display:inline}
     const vorher = sessionStorage.getItem('plenum7-vorher');
     if (vorher) { sessionStorage.removeItem('plenum7-vorher'); st.textContent = vorher === STAND ? 'Keine neuere Fassung gefunden.' : 'Neue Fassung geladen.'; }
   } catch (e) {}
+})();
+// Themenwahl: Die Adresse sagt, welche Liste zu sehen ist. Ohne Thema erscheint die Wahl zwischen den Themen.
+(() => {
+  const NAMEN = { zuordnungen: 'Zuordnungen', geometrie: 'Geometrie' };
+  const zeig = () => {
+    const k = location.hash.slice(1), t = NAMEN[k] ? k : '';
+    document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== 'v-' + (t || 'start'); });
+    document.getElementById('themen').hidden = !t;
+    document.getElementById('titel').textContent = t ? NAMEN[t] : 'Mathe 7';
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', zeig); zeig();
 })();
 // App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
 if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {

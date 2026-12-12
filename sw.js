@@ -1,5 +1,5 @@
 // Eigener Cache-Präfix, damit andere Werkzeuge unter derselben Adresse unberührt bleiben.
-const CACHE = 'plenum7-3e1fc8cd';
+const CACHE = 'plenum7-d87be984';
 // Alles, was beim ersten Aufruf in den Speicher kommt.
 const FILES = [
   './',
@@ -60,9 +60,6 @@ self.addEventListener('fetch', e => {
       if (res) return res;
     } catch (err) {}
     const hit = await cache.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    // Eine Seite, die weder im Netz noch im Speicher ist, führt zur Startseite statt auf eine Fehlerseite ohne Rückweg.
-    if (req.mode === 'navigate') { const start = await cache.match('./'); if (start) return start; }
-    return net;
+    return hit || net;
   })());
 });

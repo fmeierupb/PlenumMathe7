@@ -36,13 +36,16 @@ html.fs.wide img{height:auto;background:#fff;margin-bottom:12px}
 </style>
 </head>
 <body>
-<header><a href="./">‹ Menü</a><span id="t"></span><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><a id="pdf" download>PDF</a></header>
+<header><a id="menu" href="./">‹ Menü</a><span id="t"></span><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><a id="pdf" download>PDF</a></header>
 <main id="pages"><img id="img" alt=""><img id="img2" alt="Seite 2"></main>
 <script>
 'use strict';
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const AB = {"ab-zweisatz": "Zweisatz", "ab-dreisatz": "Zweisatz und Dreisatz", "checkliste-zuordnungen": "Checkliste Zuordnungen", "weihnachtsraetsel": "Weihnachtsrätsel", "weihnachtsraetsel-loesung": "Lösung Weihnachtsrätsel"};
 const q = new URLSearchParams(location.search).get('n'), n = AB[q] ? q : Object.keys(AB)[0];
+// Der Rückweg führt in die Liste des Themas, zu dem das Blatt gehört.
+const GEO = [];
+document.getElementById('menu').href = './#' + (GEO.includes(n) ? 'geometrie' : 'zuordnungen');
 document.getElementById('img').src = 'ab/' + n + '.svg';
 // Seite 2: Rückseite mit den restlichen Aufgaben und Kästchen
 document.getElementById('img2').src = 'ab/' + n + '-2.svg';
