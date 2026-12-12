@@ -210,7 +210,7 @@ function dSeg(p, a, b) {
 const join = arr => arr.filter(Boolean).join(' &nbsp;&nbsp; ');
 // ---------- Bahngleis: parallel und senkrecht ----------
 // Gleis von oben: Schwellen aus Holz, darauf zwei Schienen. Regelspur 1435 mm (BOA NRW § 6), Meterspur 1000 mm.
-const R1 = 195, R2 = 375, T0 = 120, T1 = 450;
+const R1 = 190, R2 = 330, T0 = 150, T1 = 370;
 // Markierte Schwellen. Vor dem ersten Antippen zeigt das Aufdecken die Schwelle bei x = 300.
 let sl = new Set(), touched = false;
 const marked = () => touched ? sl : vis('sleeper') ? new Set([300]) : new Set();
@@ -393,7 +393,7 @@ const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in glei
 // Buchstaben in der Farbe ihrer Geraden: f und g blau, h gelb, j und k rot
 const GP = `${kg('c1', 'f')} ∥ ${kg('c1', 'g')}`, GS = `${kg('c2', 'h')} ⊥ ${kg('c1', 'f')} &nbsp;&nbsp; ${kg('c2', 'h')} ⊥ ${kg('c1', 'g')}`, GC = `${kg('cr', 'j')}, ${kg('cr', 'k')}: nicht parallel`;
 const STEPS = [
-  { t: 'Ein Bahngleis', vb: '15 102 770 366', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
+  { t: 'Ein Bahngleis', vb: '15 132 770 256', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
     txt: 'Ein Bahngleis von oben. Was fällt an den Schienen und Schwellen auf?',
     eq: () => zl([vis('rails') && ZP, marked().size > 0 && ZS]),
     each: m => m({ eq: zl([ZP, ZS]) }) },
