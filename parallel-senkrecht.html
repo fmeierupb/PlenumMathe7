@@ -70,7 +70,8 @@ svg .c2{fill:var(--c2);opacity:.62}
 svg .c3{fill:var(--c3);opacity:.62}
 svg .cr{fill:#d81e1e;opacity:.62}
 svg .tx{fill:var(--fg);font:700 30px system-ui,sans-serif}
-svg .ts{fill:var(--fg);font:600 24px system-ui,sans-serif}
+svg .tk{fill:var(--fg);font:700 33px system-ui,sans-serif}
+svg .ts{fill:var(--fg);font:600 30px system-ui,sans-serif}
 svg .tr{fill:#d81e1e}
 svg .tc1{fill:var(--c1)}
 svg .tc3{fill:var(--c3)}
@@ -120,8 +121,9 @@ svg .wood{fill:#b5833c;opacity:.55}
 svg .rail{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
 svg .rail1{stroke:var(--c1);stroke-width:10;stroke-linecap:round}
 svg .lab{fill:var(--bg);opacity:.9}
-svg .tm{fill:var(--fg);font:700 26px system-ui,sans-serif}
+svg .tm{fill:var(--fg);font:700 31px system-ui,sans-serif}
 svg .tn{fill:var(--fg);font:600 24px system-ui,sans-serif}
+svg .tq{fill:var(--fg);font:600 30px system-ui,sans-serif}
 svg .g1{stroke:var(--c1);stroke-width:6;stroke-linecap:round;fill:none}
 svg .g2{stroke:var(--c2);stroke-width:6;stroke-linecap:round;fill:none}
 svg .grot{stroke:#d81e1e;stroke-width:6;stroke-linecap:round;fill:none}
@@ -248,7 +250,7 @@ const ZP = [`${kg('c1', 'Schiene')} ∥ ${kg('c1', 'Schiene')}`, 'parallel, übe
 const yd = x => 320 + 0.1 * (x - 150), ye = x => 440 - 0.1 * (x - 150), S2 = P(750, 380);
 // Abstand zwischen zwei Punkten übereinander, mit Endstrichen und Länge in cm (50 Bildpunkte = 1 cm). Beschriftung rechts oder unten.
 const gap = (x, y1, y2, below) => seg(P(x, y1 + 6), P(x, y2 - 6), 'da') + seg(P(x - 9, y1 + 6), P(x + 9, y1 + 6), 'thin') + seg(P(x - 9, y2 - 6), P(x + 9, y2 - 6), 'thin')
-  + text(below ? P(x, y2 + 30) : P(x + 44, (y1 + y2) / 2), cm(y2 - y1) + ' cm', 'tn');
+  + text(below ? P(x, y2 + 34) : P(x + 60, (y1 + y2) / 2), cm(y2 - y1) + ' cm', 'tq');
 const LN = [[P(60, 120), P(740, 120), 'par'], [P(60, 220), P(740, 220), 'par'], [P(110, 50), P(110, 490), 'perp'],
   [P(150, yd(150)), P(785, yd(785)), 'cut'], [P(150, ye(150)), P(785, ye(785)), 'cut']];
 function linesFig() {
@@ -394,14 +396,14 @@ const lonX = lon => SCH.x + (lon - LON0) * 69060 / MPE, latY = lat => SCH.y - (l
 const komma = (v, n) => v.toFixed(n).replace('.', ',');
 function schulkarte(k) {
   let s = `<image href="img/schule-karte.jpg" x="0" y="0" width="${KW}" height="${f(KH)}" preserveAspectRatio="none"/>`;
-  s += `<text x="${KW - 10}" y="30" text-anchor="end" style="fill:#fff;font:600 30px system-ui,sans-serif;opacity:.85">Bild: Google Maps</text>`;
+  s += `<text x="${KW - 10}" y="30" text-anchor="end" style="fill:#fff;font:600 33px system-ui,sans-serif;opacity:.85">Bild: Google Maps</text>`;
   if (k >= 1) {
     // Echte Achsen am linken und unteren Bildrand: x-Achse ist die Länge, y-Achse die Breite.
     s += pfeil(P(-10, KH), P(KW + 46, KH), 'ax', 'axf') + pfeil(P(0, KH + 10), P(0, -40), 'ax', 'axf');
-    s += text(P(KW + 50, KH + 70), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
-    s += text(P(16, -44), 'Breite', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="start"');
-    for (let i = 8600; i <= 8606; i++) { const lon = i / 1000, x = lonX(lon); if (x < 5 || x > KW - 30) continue; s += seg(P(x, 0), P(x, KH), 'grad') + seg(P(x, KH - 9), P(x, KH + 9), 'ax') + text(P(x, KH + 30), komma(lon, 3) + '°', 'tx tc1'); }
-    for (let j = 516595; j <= 516620; j += 5) { const lat = j / 10000, y = latY(lat); if (y < 0 || y > KH - 5) continue; s += seg(P(0, y), P(KW, y), 'grad') + seg(P(-9, y), P(9, y), 'ax') + text(P(-14, y), komma(lat, 4) + '°', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="end"'); }
+    s += text(P(KW + 50, KH + 70), 'Länge', 'tk tc1').replace('text-anchor="middle"', 'text-anchor="end"');
+    s += text(P(16, -44), 'Breite', 'tk tc3').replace('text-anchor="middle"', 'text-anchor="start"');
+    for (let i = 8600; i <= 8606; i++) { const lon = i / 1000, x = lonX(lon); if (x < 5 || x > KW - 30) continue; s += seg(P(x, 0), P(x, KH), 'grad') + seg(P(x, KH - 9), P(x, KH + 9), 'ax') + text(P(x, KH + 30), komma(lon, 3) + '°', 'tk tc1'); }
+    for (let j = 516595; j <= 516620; j += 5) { const lat = j / 10000, y = latY(lat); if (y < 0 || y > KH - 5) continue; s += seg(P(0, y), P(KW, y), 'grad') + seg(P(-9, y), P(9, y), 'ax') + text(P(-14, y), komma(lat, 4) + '°', 'tk tc3').replace('text-anchor="middle"', 'text-anchor="end"'); }
   }
   if (k >= 2) s += seg(SCH, P(SCH.x, KH), 'gradw') + seg(SCH, P(0, SCH.y), 'gradw');
   s += `<path class="pin" d="M${f(SCH.x)} ${f(SCH.y)} l-13 -26 a15 15 0 1 1 26 0 z"/>` + dot(P(SCH.x, SCH.y - 33), 5, 'axf');
@@ -419,9 +421,10 @@ function merk() {
   const z = (y, fo, b1, b2, w1 = 700) => t(56, y - 34, fo, 62, 700) + t(338, y - 34, '–', 52) + t(398, y - 34, b1, 52, w1) + t(398, y + 34, b2, 52);
   let s = `<rect class="merkbox" x="14" y="12" width="1032" height="626" rx="16"/>`;
   s += z(122, 'f ∥ g', 'parallel', 'überall gleicher Abstand') + z(325, 'h ⊥ f', 'senkrecht', 'rechter Winkel');
-  const kf = kfInner('P', 4, 3, 700, '', true), sk = 62 / GLY.upm;
-  s += `<g transform="translate(56 ${(494 + GLY.cap * sk / 2).toFixed(1)}) scale(${sk.toFixed(5)})" style="fill:var(--fg)">${kf.s}</g>`;
-  return s + z(528, '', `erst ${b('c1', 4)} nach rechts,`, `dann ${b('c3', 3)} nach oben`, 600);
+  // P(x | y) und darunter das Beispiel P(4 | 3), beide als feste Zeichnung wie auf den Folien.
+  const sk = 62 / GLY.upm, kf = (x, y, m) => `<g transform="translate(56 ${(m + GLY.cap * sk / 2).toFixed(1)}) scale(${sk.toFixed(5)})" style="fill:var(--fg)">${kfInner('P', x, y, 700, '', true).s}</g>`;
+  s += kf('x', 'y', 494) + kf(4, 3, 562);
+  return s + z(528, '', `erst ${b('c1', 'x')} nach rechts,`, `dann ${b('c3', 'y')} nach oben`, 600);
 }
 
 const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in gleichen Abständen. Eine Einheit sind 1 cm, also zwei Kästchen.', 'Die y-Achse geht nach oben.', 'Auf ihr stehen die Zahlen genauso.', 'Wo sich die Achsen schneiden, ist der Ursprung O. Dort beginnen beide Achsen bei 0.'];
@@ -446,7 +449,7 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
-  { t: 'Wo sind wir gerade?', vb: '-150 -75 1305 655', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
+  { t: 'Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
   { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
 
