@@ -407,7 +407,7 @@ const STEPS = [
   { t: 'Das Koordinatensystem', rv: 5, fig: () => gitter() + achsen(sub), txt: () => sub ? AXT[sub - 1] : 'Wir zeichnen zwei Achsen auf das Karopapier.' },
   { t: 'Einen Punkt eintragen', rv: 3, fig: () => gitter() + achsen() + eintragen(4, 3, 'P', sub),
     txt: () => sub >= 3 ? 'Erst x nach rechts, dann y nach oben.' : 'Wo liegt der Punkt P(4 | 3)?',
-    eq: () => `<div>${kp('P', 'x', 'y')}</div><div>${kp('P', 4, 3)}</div>` },
+    eq: () => `${kp('P', 'x', 'y')} &nbsp;&nbsp;&nbsp;&nbsp; ${kp('P', 4, 3)}` },
   { t: 'x und y nicht vertauschen', rv: 6, fig: () => gitter() + achsen() + punkte(RS, sub),
     txt: () => sub >= 6 ? 'Vertauscht man x und y, landet man an einer ganz anderen Stelle.' : 'Liegen R(2 | 5) und S(5 | 2) an derselben Stelle?',
     eq: () => RS.slice(0, Math.ceil(sub / 3)).map(([l, x, y, c]) => kp(kg(c, l), x, y)).join(' &nbsp;&nbsp; ') },
