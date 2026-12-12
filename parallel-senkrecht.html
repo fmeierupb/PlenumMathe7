@@ -124,6 +124,10 @@ svg .tn{fill:var(--fg);font:600 24px system-ui,sans-serif}
 svg .g1{stroke:var(--c1);stroke-width:6;stroke-linecap:round;fill:none}
 svg .g2{stroke:var(--c2);stroke-width:6;stroke-linecap:round;fill:none}
 svg .grot{stroke:#d81e1e;stroke-width:6;stroke-linecap:round;fill:none}
+svg .miss{stroke:#d81e1e;stroke-width:4;fill:none}
+#eq .zl{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.55em;text-align:left;font-size:.82em}
+#eq .zl .b{font-weight:600}
+#eq .zl span:nth-child(3n+1){white-space:nowrap}
 svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
 </style>
 </head>
@@ -206,22 +210,21 @@ function dSeg(p, a, b) {
 const join = arr => arr.filter(Boolean).join(' &nbsp;&nbsp; ');
 // ---------- Bahngleis: parallel und senkrecht ----------
 // Gleis von oben: Schwellen aus Holz, darauf zwei Schienen. Regelspur 1435 mm (BOA NRW § 6), Meterspur 1000 mm.
-const R1 = 190, R2 = 330;
+const R1 = 195, R2 = 375, T0 = 120, T1 = 450;
 // Markierte Schwellen. Vor dem ersten Antippen zeigt das Aufdecken die Schwelle bei x = 300.
 let sl = new Set(), touched = false;
 const marked = () => touched ? sl : vis('sleeper') ? new Set([300]) : new Set();
 function trackFig() {
   const r = vis('rails');
   let s = '';
-  for (let x = 60; x <= 740; x += 80) s += `<rect class="wood" x="${x - 13}" y="150" width="26" height="220" rx="3"/>`;
+  for (let x = 60; x <= 740; x += 80) s += `<rect class="wood" x="${x - 13}" y="${T0}" width="26" height="${T1 - T0}" rx="3"/>`;
   s += seg(P(30, R1), P(770, R1), r ? 'rail1' : 'rail') + seg(P(30, R2), P(770, R2), r ? 'rail1' : 'rail');
-  marked().forEach(x => { s += seg(P(x, 150), P(x, 370), 'g2') + rmark(P(x, R1), 0, 24); });
+  marked().forEach(x => { s += seg(P(x, T0), P(x, T1), 'g2') + rmark(P(x, R1), 0, 24); });
   if (!r) return s;
   [180, 580].forEach(x => {
     s += seg(P(x, R1 + 10), P(x, R2 - 10), 'da') + seg(P(x - 9, R1 + 10), P(x + 9, R1 + 10), 'thin') + seg(P(x - 9, R2 - 10), P(x + 9, R2 - 10), 'thin');
     s += `<rect class="lab" x="${x + 10}" y="${(R1 + R2) / 2 - 18}" width="112" height="36" rx="6"/>` + text(P(x + 66, (R1 + R2) / 2), '1435 mm', 'tn');
   });
-  s += text(P(400, 425), 'Regelspur (Normalspur): 1435 mm, z. B. Deutsche Bahn', 'tn') + text(P(400, 468), 'Meterspur: 1000 mm, z. B. Stadtbahn Bielefeld', 'tn');
   return s;
 }
 // Schiene antippen: parallel. Schwelle antippen: diese Schwelle wird markiert, senkrecht.
@@ -229,11 +232,14 @@ const trackHit = p => Math.abs(p.y - R1) < 26 || Math.abs(p.y - R2) < 26 ? 'rail
 // Jede Schwelle einzeln an- und abwählen, beliebig viele.
 function trackTap(w, p) {
   const x = 60 + 80 * Math.round((p.x - 60) / 80);
-  if (!(p.y > 140 && p.y < 380 && x >= 60 && x <= 740 && Math.abs(p.x - x) < 28)) return;
+  if (!(p.y > T0 - 10 && p.y < T1 + 10 && x >= 60 && x <= 740 && Math.abs(p.x - x) < 28)) return;
   if (!touched) { sl = marked(); touched = true; }
   if (sl.has(x)) sl.delete(x); else sl.add(x);
   if (!shown) { if (sl.size) opened.add('sleeper'); else opened.delete('sleeper'); }
 }
+// Ergebniszeilen: Formel, Spiegelstrich, Beschriftung. Die Spiegelstriche stehen untereinander.
+const zl = rows => { const r = rows.filter(Boolean); return r.length ? `<div class="zl">${r.map(([fo, be]) => `<span>${fo}</span><span class="b">–</span><span class="b">${be}</span>`).join('')}</div>` : ''; };
+const ZP = [`${kg('c1', 'Schiene')} ∥ ${kg('c1', 'Schiene')}`, 'parallel, überall gleicher Abstand'], ZS = [`${kg('c2', 'Schwelle')} ⊥ ${kg('c1', 'Schiene')}`, 'senkrecht, rechter Winkel'];
 
 // ---------- Geraden erkennen ----------
 // f ∥ g, h senkrecht zu beiden. j und k kommen sich nach rechts immer näher und schneiden sich in S.
@@ -320,41 +326,81 @@ function punkte(P, k, labs) {
 const RS = [['R', 2, 5], ['S', 5, 2]];
 // ---------- Eine Figur zeichnen ----------
 const VR = [['A', 2, 1], ['B', 9, 1], ['C', 9, 5], ['D', 2, 5]];
-// Schritte 1 bis 3: A eintragen (nach rechts, nach oben, Punkt). 4 bis 6: B, C und D. 7: verbinden. 8: Fachbegriff.
-function viereck(k) {
+// Teile: die vier Punkte, dann verbinden, dann der Fachbegriff. Die Punkte trägt man durch Antippen der richtigen Stelle ein.
+// Ein Tipp daneben bleibt als roter Ring stehen, bis der nächste Tipp kommt.
+let miss = null;
+const alle4 = () => VR.every(([l]) => vis(l));
+const raster = p => { const x = Math.round((p.x - O.x) / U), y = Math.round((O.y - p.y) / U); return x >= 0 && x <= XM && y >= 0 && y <= YM && dist(p, K(x, y)) < U * 0.6 ? [x, y] : null; };
+function viereckHit(p) {
+  const g = raster(p), v = g && VR.find(([, x, y]) => x === g[0] && y === g[1]);
+  if (v) { miss = null; return v[0]; }
+  // Sind alle vier Punkte da, verbindet ein Tipp in die Figur die Punkte, der nächste nennt den Fachbegriff.
+  if (alle4() && p.x > K(2, 0).x && p.x < K(9, 0).x && p.y < K(0, 1).y && p.y > K(0, 5).y) return vis('ver') ? 'name' : 'ver';
+  return null;
+}
+function viereckTap(w, p) { const g = raster(p); if (g && !alle4()) miss = g; }
+function viereck() {
   let s = gitter() + achsen();
-  if (k >= 7) s += poly(VR.map(([, x, y]) => K(x, y)));
-  const lb = (i, x, y, l) => lab(K(x, y), l, i === 0 || i === 3 ? -26 : 26, i < 2 ? 30 : -26);
-  VR.forEach(([l, x, y], i) => {
-    const st = i === 0 ? Math.min(3, k) : k >= 3 + i ? 3 : 0, cur = i === 0 ? k <= 3 : k === 3 + i;
-    if (st) s += cur ? eintragen(x, y, l, st).replace(lab(K(x, y), l), lb(i, x, y, l)) : dot(K(x, y), 9) + lb(i, x, y, l);
-  });
-  if (k >= 8) s += text(K(5.5, 3), 'Rechteck');
+  if (vis('ver')) s += poly(VR.map(([, x, y]) => K(x, y)));
+  VR.forEach(([l, x, y], i) => { if (vis(l)) s += dot(K(x, y), 9) + lab(K(x, y), l, i === 0 || i === 3 ? -26 : 26, i < 2 ? 30 : -26); });
+  if (miss && !alle4()) s += `<circle class="miss" cx="${f(K(...miss).x)}" cy="${f(K(...miss).y)}" r="12"/>`;
+  if (vis('name')) s += text(K(5.5, 3), 'Rechteck');
   return s;
 }
 
-// ---------- Merkkasten und Aufgaben ----------
+// ---------- Wo sind wir? ----------
+// Luftbild der Gesamtschule Salzkotten aus Google Maps. Kartenpunkte in Bildpunkten des Luftbilds, geschätzt 0,185 m pro Bildpunkt.
+// Die Schule liegt bei 51,661250° N und 8,602274° O (Google Maps). Eine Tausendstel Grad Länge sind hier etwa 69 m, eine Tausendstel Grad Breite etwa 111 m.
+// Ausschnitt des Luftbilds in Bildpunkten, im Bild 0,5 Einheiten pro Bildpunkt
+const MK = (x, y) => P(0.5 * x, 0.5 * y), KX = [250, 2126], KY = [230, 1330];
+const SCH = [1104, 778], LON0 = 8.602274, LAT0 = 51.66125, MPX = 0.185;
+const lonX = lon => SCH[0] + (lon - LON0) * 69000 / MPX, latY = lat => SCH[1] - (lat - LAT0) * 111200 / MPX;
+const komma = (v, n) => v.toFixed(n).replace('.', ',');
+function schulkarte(k) {
+  // Luftbild aus Google Maps, 2126 x 1492 Bildpunkte, auf den Ausschnitt KX, KY beschnitten
+  const o = MK(0, 0), a0 = MK(KX[0], KY[0]), a1 = MK(KX[1], KY[1]);
+  let s = `<clipPath id="ka"><rect x="${f(a0.x)}" y="${f(a0.y)}" width="${f(a1.x - a0.x)}" height="${f(a1.y - a0.y)}"/></clipPath>`;
+  s += `<image href="img/schule-karte.jpg" clip-path="url(#ka)" x="${f(o.x)}" y="${f(o.y)}" width="${f(2126 * 0.5)}" height="${f(1492 * 0.5)}"/>`;
+  s += `<text x="${f(a1.x - 10)}" y="${f(a0.y + 30)}" text-anchor="end" style="fill:#fff;font:600 28px system-ui,sans-serif;opacity:.85">Bild: Google Maps</text>`;
+  const S = MK(...SCH);
+  if (k >= 1) {
+    // Echte Achsen am linken und unteren Bildrand: x-Achse ist die Länge, y-Achse die Breite.
+    s += pfeil(P(a0.x - 10, a1.y), P(a1.x + 46, a1.y), 'ax', 'axf') + pfeil(P(a0.x, a1.y + 10), P(a0.x, a0.y - 40), 'ax', 'axf');
+    s += text(P(a1.x + 46, a1.y - 26), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
+    s += text(P(a0.x + 16, a0.y - 44), 'Breite', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="start"');
+    for (let lon = 8.600; lon <= 8.6051; lon += 0.001) { const x = MK(lonX(lon), 0).x; if (x < a0.x + 5 || x > a1.x - 30) continue; s += seg(P(x, a0.y), P(x, a1.y), 'grad') + seg(P(x, a1.y - 9), P(x, a1.y + 9), 'ax') + text(P(x, a1.y + 30), komma(lon, 3) + '°', 'tx tc1'); }
+    for (let lat = 51.6605; lat <= 51.66221; lat += 0.0005) { const y = MK(0, latY(lat)).y; if (y < a0.y || y > a1.y - 5) continue; s += seg(P(a0.x, y), P(a1.x, y), 'grad') + seg(P(a0.x - 9, y), P(a0.x + 9, y), 'ax') + text(P(a0.x - 76, y), komma(lat, 4) + '°', 'tx tc3'); }
+  }
+  if (k >= 2) s += seg(S, P(S.x, a1.y), 'gradw') + seg(S, P(a0.x, S.y), 'gradw');
+  s += `<path class="pin" d="M${f(S.x)} ${f(S.y)} l-13 -26 a15 15 0 1 1 26 0 z"/>` + dot(P(S.x, S.y - 33), 5, 'axf');
+  return s;
+}
+const ORT = ['Wo liegt unsere Schule auf der Erde?', `${kg('c1', 'Länge')} nach rechts, ${kg('c3', 'Breite')} nach oben`,
+  `Länge ${kg('c1', '8,602274°')} &nbsp;&nbsp; Breite ${kg('c3', '51,661250°')}`, 'Google nennt zuerst die Breite, dann die Länge'];
+
+// ---------- Merkkasten ----------
 function merk() {
   const t = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dominant-baseline="central" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
   const b = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
-  // Nach den Formeln stehen Spiegelstriche untereinander, danach die Beschriftung.
-  const z = (y, fo, be) => t(48, y, fo, 44, 700) + t(262, y, '–', 40) + t(306, y, be, 37);
-  let s = `<rect class="merkbox" x="14" y="12" width="1032" height="330" rx="16"/>`;
-  s += z(80, 'f ∥ g', 'parallel, überall gleicher Abstand') + z(177, 'h ⊥ f', 'senkrecht, rechter Winkel');
-  s += z(274, `P(${b('c1', 4)} | ${b('c3', 3)})`, `erst ${b('c1', 4)} nach rechts, dann ${b('c3', 3)} nach oben`);
-  return s + t(48, 426, 'Aufgaben im Heft', 48, 700) + t(48, 500, 'Buch S. 60 Nr. 1, 2', 42);
+  // Nach den Formeln stehen Spiegelstriche untereinander, danach die Beschriftung in zwei Zeilen.
+  const z = (y, fo, b1, b2, w1 = 700) => t(56, y - 34, fo, 62, 700) + t(338, y - 34, '–', 52) + t(398, y - 34, b1, 52, w1) + t(398, y + 34, b2, 52);
+  let s = `<rect class="merkbox" x="14" y="12" width="1032" height="626" rx="16"/>`;
+  s += z(122, 'f ∥ g', 'parallel', 'überall gleicher Abstand') + z(325, 'h ⊥ f', 'senkrecht', 'rechter Winkel');
+  return s + z(528, `P(${b('c1', 4)} | ${b('c3', 3)})`, `erst ${b('c1', 4)} nach rechts,`, `dann ${b('c3', 3)} nach oben`, 600);
 }
 
 const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in gleichen Abständen. Eine Einheit sind 1 cm, also zwei Kästchen.', 'Die y-Achse geht nach oben.', 'Auf ihr stehen die Zahlen genauso.', 'Wo sich die Achsen schneiden, ist der Ursprung O. Dort beginnen beide Achsen bei 0.'];
+// Buchstaben in der Farbe ihrer Geraden: f und g blau, h gelb, j und k rot
+const GP = `${kg('c1', 'f')} ∥ ${kg('c1', 'g')}`, GS = `${kg('c2', 'h')} ⊥ ${kg('c1', 'f')} &nbsp;&nbsp; ${kg('c2', 'h')} ⊥ ${kg('c1', 'g')}`, GC = `${kg('cr', 'j')}, ${kg('cr', 'k')}: nicht parallel`;
 const STEPS = [
-  { t: 'Ein Bahngleis', vb: '15 132 770 362', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
-    txt: () => done() ? 'Die Schienen haben überall 1435 mm Abstand, sie sind parallel. Die Schwellen liegen senkrecht zu den Schienen.' : 'Ein Bahngleis von oben. Was fällt an den Schienen und Schwellen auf?',
-    eq: () => join([vis('rails') && 'Schiene 1 ∥ Schiene 2', marked().size > 0 && 'Schwelle ⊥ Schiene']),
-    each: m => m({ txt: 'Die Schienen haben überall 1435 mm Abstand, sie sind parallel. Die Schwellen liegen senkrecht zu den Schienen.', eq: 'Schiene 1 ∥ Schiene 2 &nbsp;&nbsp; Schwelle ⊥ Schiene' }) },
+  { t: 'Ein Bahngleis', vb: '15 102 770 366', seq: 1, parts: ['rails', 'sleeper'], enter: () => { sl = new Set(); touched = false; }, open: () => { touched = false; }, hit: trackHit, tap: trackTap, fig: trackFig,
+    txt: 'Ein Bahngleis von oben. Was fällt an den Schienen und Schwellen auf?',
+    eq: () => zl([vis('rails') && ZP, marked().size > 0 && ZS]),
+    each: m => m({ eq: zl([ZP, ZS]) }) },
   { t: 'Parallel oder senkrecht?', seq: 1, parts: ['par', 'perp', 'cut'], hit: linesHit, fig: linesFig,
     txt: () => done() ? 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.' : 'Welche Geraden sind zueinander parallel, welche senkrecht?',
-    eq: () => join([vis('par') && 'f ∥ g', vis('perp') && 'h ⊥ f &nbsp;&nbsp; h ⊥ g', vis('cut') && 'j, k: nicht parallel']),
-    each: m => m({ txt: 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.', eq: 'f ∥ g &nbsp;&nbsp; h ⊥ f &nbsp;&nbsp; h ⊥ g &nbsp;&nbsp; j, k: nicht parallel' }) },
+    eq: () => join([vis('par') && GP, vis('perp') && GS, vis('cut') && GC]),
+    each: m => m({ txt: 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.', eq: join([GP, GS, GC]) }) },
   { t: 'Das Koordinatensystem', rv: 5, fig: () => gitter() + achsen(sub), txt: () => sub ? AXT[sub - 1] : 'Wir zeichnen zwei Achsen auf das Karopapier.' },
   { t: 'Einen Punkt eintragen', rv: 3, fig: () => gitter() + achsen() + eintragen(4, 3, 'P', sub),
     txt: () => sub >= 3 ? 'Erst x nach rechts, dann y nach oben.' : 'Wo liegt der Punkt P(4 | 3)?',
@@ -362,10 +408,11 @@ const STEPS = [
   { t: 'x und y nicht vertauschen', rv: 6, fig: () => gitter() + achsen() + punkte(RS, sub),
     txt: () => sub >= 6 ? 'Vertauscht man x und y, landet man an einer ganz anderen Stelle.' : 'Liegen R(2 | 5) und S(5 | 2) an derselben Stelle?',
     eq: () => RS.slice(0, Math.ceil(sub / 3)).map(([l, x, y]) => kp(l, x, y)).join(' &nbsp;&nbsp; ') },
-  { t: 'Eine Figur zeichnen', rv: 8, fig: () => viereck(sub),
-    txt: () => sub >= 8 ? 'Die Figur ist ein Rechteck.' : sub >= 7 ? 'Welchen Fachbegriff hat die Figur?' : sub >= 6 ? 'Verbinde die Punkte der Reihe nach.' : 'Trage die Punkte ein.',
+  { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
+    txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(([l, x, y]) => kp(l, x, y)).join(' &nbsp;&nbsp; ') },
-  { t: 'Das merken wir uns', vb: '0 0 1060 560', fig: merk }
+  { t: 'Wo sind wir gerade?', vb: '-25 60 1135 665', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
+  { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
 
 // ---------- Ablauf ----------
