@@ -382,34 +382,31 @@ function viereck() {
 }
 
 // ---------- Wo sind wir? ----------
-// Luftbild der Gesamtschule Salzkotten aus Google Maps. Kartenpunkte in Bildpunkten des Luftbilds, geschätzt 0,185 m pro Bildpunkt.
-// Die Schule liegt bei 51,661250° N und 8,602274° O (Google Maps). Eine Tausendstel Grad Länge sind hier etwa 69 m, eine Tausendstel Grad Breite etwa 111 m.
-// Ausschnitt des Luftbilds in Bildpunkten, im Bild 0,5 Einheiten pro Bildpunkt
-const MK = (x, y) => P(0.5 * x, 0.5 * y), KX = [250, 2126], KY = [230, 1330];
-const SCH = [1104, 778], LON0 = 8.602274, LAT0 = 51.66125, MPX = 0.185;
-const lonX = lon => SCH[0] + (lon - LON0) * 69000 / MPX, latY = lat => SCH[1] - (lat - LAT0) * 111200 / MPX;
+// Luftbild der Gesamtschule Salzkotten aus Google Maps, 3175 x 1440 Bildpunkte, im Bild 1100 Einheiten breit.
+// Der Punkt liegt bei 51,660460° N und 8,602401° O (Stecknadel in Google Maps), im Luftbild bei (1380 | 909).
+// Maßstab aus der Laufbahn des Stadions: 73 m zwischen den Geraden sind 581 Bildpunkte, also 0,1257 m pro Bildpunkt.
+// Eine Tausendstel Grad Länge sind hier etwa 69 m, eine Tausendstel Grad Breite etwa 111 m.
+const KW = 1100, KE = KW / 3175, KH = 1440 * KE, MPE = 0.1257 / KE;
+const SCH = P(1380 * KE, 909 * KE), LON0 = 8.602401, LAT0 = 51.66046;
+const lonX = lon => SCH.x + (lon - LON0) * 69060 / MPE, latY = lat => SCH.y - (lat - LAT0) * 111250 / MPE;
 const komma = (v, n) => v.toFixed(n).replace('.', ',');
 function schulkarte(k) {
-  // Luftbild aus Google Maps, 2126 x 1492 Bildpunkte, auf den Ausschnitt KX, KY beschnitten
-  const o = MK(0, 0), a0 = MK(KX[0], KY[0]), a1 = MK(KX[1], KY[1]);
-  let s = `<clipPath id="ka"><rect x="${f(a0.x)}" y="${f(a0.y)}" width="${f(a1.x - a0.x)}" height="${f(a1.y - a0.y)}"/></clipPath>`;
-  s += `<image href="img/schule-karte.jpg" clip-path="url(#ka)" x="${f(o.x)}" y="${f(o.y)}" width="${f(2126 * 0.5)}" height="${f(1492 * 0.5)}"/>`;
-  s += `<text x="${f(a1.x - 10)}" y="${f(a0.y + 30)}" text-anchor="end" style="fill:#fff;font:600 28px system-ui,sans-serif;opacity:.85">Bild: Google Maps</text>`;
-  const S = MK(...SCH);
+  let s = `<image href="img/schule-karte.jpg" x="0" y="0" width="${KW}" height="${f(KH)}" preserveAspectRatio="none"/>`;
+  s += `<text x="${KW - 10}" y="30" text-anchor="end" style="fill:#fff;font:600 30px system-ui,sans-serif;opacity:.85">Bild: Google Maps</text>`;
   if (k >= 1) {
     // Echte Achsen am linken und unteren Bildrand: x-Achse ist die Länge, y-Achse die Breite.
-    s += pfeil(P(a0.x - 10, a1.y), P(a1.x + 46, a1.y), 'ax', 'axf') + pfeil(P(a0.x, a1.y + 10), P(a0.x, a0.y - 40), 'ax', 'axf');
-    s += text(P(a1.x + 46, a1.y - 26), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
-    s += text(P(a0.x + 16, a0.y - 44), 'Breite', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="start"');
-    for (let lon = 8.600; lon <= 8.6051; lon += 0.001) { const x = MK(lonX(lon), 0).x; if (x < a0.x + 5 || x > a1.x - 30) continue; s += seg(P(x, a0.y), P(x, a1.y), 'grad') + seg(P(x, a1.y - 9), P(x, a1.y + 9), 'ax') + text(P(x, a1.y + 30), komma(lon, 3) + '°', 'tx tc1'); }
-    for (let lat = 51.6605; lat <= 51.66221; lat += 0.0005) { const y = MK(0, latY(lat)).y; if (y < a0.y || y > a1.y - 5) continue; s += seg(P(a0.x, y), P(a1.x, y), 'grad') + seg(P(a0.x - 9, y), P(a0.x + 9, y), 'ax') + text(P(a0.x - 76, y), komma(lat, 4) + '°', 'tx tc3'); }
+    s += pfeil(P(-10, KH), P(KW + 46, KH), 'ax', 'axf') + pfeil(P(0, KH + 10), P(0, -40), 'ax', 'axf');
+    s += text(P(KW + 50, KH + 30), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
+    s += text(P(16, -44), 'Breite', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="start"');
+    for (let i = 8600; i <= 8606; i++) { const lon = i / 1000, x = lonX(lon); if (x < 5 || x > KW - 30) continue; s += seg(P(x, 0), P(x, KH), 'grad') + seg(P(x, KH - 9), P(x, KH + 9), 'ax') + text(P(x, KH + 30), komma(lon, 3) + '°', 'tx tc1'); }
+    for (let j = 516595; j <= 516620; j += 5) { const lat = j / 10000, y = latY(lat); if (y < 0 || y > KH - 5) continue; s += seg(P(0, y), P(KW, y), 'grad') + seg(P(-9, y), P(9, y), 'ax') + text(P(-14, y), komma(lat, 4) + '°', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="end"'); }
   }
-  if (k >= 2) s += seg(S, P(S.x, a1.y), 'gradw') + seg(S, P(a0.x, S.y), 'gradw');
-  s += `<path class="pin" d="M${f(S.x)} ${f(S.y)} l-13 -26 a15 15 0 1 1 26 0 z"/>` + dot(P(S.x, S.y - 33), 5, 'axf');
+  if (k >= 2) s += seg(SCH, P(SCH.x, KH), 'gradw') + seg(SCH, P(0, SCH.y), 'gradw');
+  s += `<path class="pin" d="M${f(SCH.x)} ${f(SCH.y)} l-13 -26 a15 15 0 1 1 26 0 z"/>` + dot(P(SCH.x, SCH.y - 33), 5, 'axf');
   return s;
 }
 const ORT = ['Wo liegt unsere Schule auf der Erde?', `${kg('c1', 'Länge')} nach rechts, ${kg('c3', 'Breite')} nach oben`,
-  `Länge ${kg('c1', '8,602274°')} &nbsp;&nbsp; Breite ${kg('c3', '51,661250°')}`, 'Google nennt zuerst die Breite, dann die Länge'];
+  `Länge ${kg('c1', '8,602401°')} &nbsp;&nbsp; Breite ${kg('c3', '51,660460°')}`, 'Google nennt zuerst die Breite, dann die Länge'];
 
 // ---------- Merkkasten ----------
 function merk() {
@@ -446,7 +443,7 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
-  { t: 'Wo sind wir gerade?', vb: '-25 60 1135 665', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
+  { t: 'Wo sind wir gerade?', vb: '-150 -75 1305 620', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
   { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
 
