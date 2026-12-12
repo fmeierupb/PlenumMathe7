@@ -398,7 +398,7 @@ function schulkarte(k) {
   if (k >= 1) {
     // Echte Achsen am linken und unteren Bildrand: x-Achse ist die Länge, y-Achse die Breite.
     s += pfeil(P(-10, KH), P(KW + 46, KH), 'ax', 'axf') + pfeil(P(0, KH + 10), P(0, -40), 'ax', 'axf');
-    s += text(P(KW + 50, KH + 30), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
+    s += text(P(KW + 50, KH + 70), 'Länge', 'tx tc1').replace('text-anchor="middle"', 'text-anchor="end"');
     s += text(P(16, -44), 'Breite', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="start"');
     for (let i = 8600; i <= 8606; i++) { const lon = i / 1000, x = lonX(lon); if (x < 5 || x > KW - 30) continue; s += seg(P(x, 0), P(x, KH), 'grad') + seg(P(x, KH - 9), P(x, KH + 9), 'ax') + text(P(x, KH + 30), komma(lon, 3) + '°', 'tx tc1'); }
     for (let j = 516595; j <= 516620; j += 5) { const lat = j / 10000, y = latY(lat); if (y < 0 || y > KH - 5) continue; s += seg(P(0, y), P(KW, y), 'grad') + seg(P(-9, y), P(9, y), 'ax') + text(P(-14, y), komma(lat, 4) + '°', 'tx tc3').replace('text-anchor="middle"', 'text-anchor="end"'); }
@@ -445,7 +445,7 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
-  { t: 'Wo sind wir gerade?', vb: '-150 -75 1305 620', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
+  { t: 'Wo sind wir gerade?', vb: '-150 -75 1305 655', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
   { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
 
