@@ -447,6 +447,7 @@ function reserve(st) {
   for (const g of st.grp ? STEPS.filter(s => s.grp === st.grp) : [st]) {
     for (let i = 0; i <= (g.rv || 0); i++) { shown = i > 0; sub = i; m(undefined, g); }
     [shown, sub] = keep;
+    if (g.parts) { const o = opened; opened = new Set(g.parts); m(undefined, g); opened = o; }
     if (g.each) g.each(o => m(o, g));
   }
   m();
@@ -496,7 +497,11 @@ function go(d, end) {
 // Zurück nimmt immer nur einen Schritt zurück. Erst am Anfang einer Folie geht es zur vorigen.
 const back = () => {
   const st = STEPS[step];
-  if (st.seq && opened.size) { opened.delete([...st.parts].reverse().find(k => opened.has(k))); if (st.open) st.open(); render(); }
+  if (st.seq && opened.size) {
+    const ch = st.chunks && [...st.chunks].reverse().find(c => c.some(k => opened.has(k)));
+    if (ch) ch.forEach(k => opened.delete(k)); else opened.delete([...st.parts].reverse().find(k => opened.has(k)));
+    if (st.open) st.open(); render();
+  }
   else if (st.rv && shown && sub > 0) { sub--; shown = sub > 0; render(); } else go(-1, true);
 };
 $('prev').addEventListener('click', back);
@@ -504,7 +509,13 @@ $('prev').addEventListener('click', back);
 // Folien mit seq: Weiter deckt die Teile einzeln in ihrer Reihenfolge auf.
 const fwd = () => {
   const st = STEPS[step];
-  if (st.seq && !done(st)) { if (shown) { shown = false; opened = new Set(st.parts); } opened.add(st.parts.find(k => !opened.has(k))); if (st.open) st.open(); render(); }
+  if (st.seq && !done(st)) {
+    if (shown) { shown = false; opened = new Set(st.parts); }
+    // chunks: Weiter deckt die nächste Gruppe ganz auf, einzeln antippen geht weiter.
+    const ch = st.chunks && st.chunks.find(c => !c.every(k => opened.has(k)));
+    if (ch) ch.forEach(k => opened.add(k)); else opened.add(st.parts.find(k => !opened.has(k)));
+    if (st.open) st.open(); render();
+  }
   else if (st.rv && !done(st)) { shown = true; sub = Math.min(st.rv, sub + 1); render(); } else go(1);
 };
 addEventListener('resize', () => { shownStep = -1; render(); });

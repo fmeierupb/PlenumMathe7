@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mathe 7">
+<meta name="theme-color" content="#0f766e">
+<title>Dreiecke beschriften und Dreiecksarten</title>
+<style>
+:root{--bg:#fbfaf6;--fg:#161a22;--mut:#9aa0ad;--line:#d9d7cf;--c1:#2563eb;--c2:#f08a00;--c3:#12a150;--c4:#0b7285;--btn:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--c4:#3bb8cc;--btn:#1f242d}}
+:root[data-theme=dark]{--bg:#12151b;--fg:#f0f2f6;--mut:#7d8596;--line:#343b48;--c1:#5b9bff;--c2:#ffad33;--c3:#3ddc84;--c4:#3bb8cc;--btn:#1f242d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+h1{margin:0;font-size:clamp(26px,4.2vw,52px);line-height:1.15;min-height:1.2em}
+#fig{flex:1;min-height:0;width:100%;touch-action:none}
+#txt{font-size:clamp(18px,2.6vw,32px);min-height:1.4em;text-align:center}
+#eq{font-size:clamp(22px,3.6vw,44px);font-weight:700;min-height:1.4em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.35}
+#eq .dim{opacity:.4;font-size:.8em}
+#eq .k.c1{color:var(--c1)}#eq .k.c2{color:var(--c2)}#eq .k.c3{color:var(--c3)}#eq .k.cr{color:#d81e1e}#eq .k.n{color:var(--mut)}#eq .k.fA{color:#d81e1e}#eq .k.fB{color:#8b3fd1}#eq .k.fC{color:#e08a00}#eq .k.fD{color:var(--c4)}
+footer{display:flex;gap:10px;align-items:center;margin-top:10px}
+#extras{display:flex;gap:10px;margin:0 auto}
+button{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.3}
+#menu{font:inherit;font-size:clamp(16px,2vw,24px);color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 18px;text-decoration:none}
+#fs svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+#fs .fo,html.fs #fs .fi{display:none}
+html.fs #fs .fo{display:inline}
+#cnt{color:var(--mut);font-size:clamp(14px,1.6vw,20px);min-width:3.5em;text-align:center}
+#next{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:700;margin-left:auto}
+footer{flex-wrap:wrap;row-gap:8px}
+#extras{flex-wrap:wrap;justify-content:center}
+#extras:empty{display:none}
+body.ohnetxt #txt{display:none}
+/* Folien mit eng: Die Zeichnung reicht von der Überschrift bis zur Knopfleiste. Text und Schritte liegen unten darüber.
+   Linien und Kreise laufen ungeschnitten unter Überschrift, Textzeilen und Knopfleiste durch. */
+body.eng{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;padding-top:0;padding-bottom:0}
+body.eng>*{grid-column:1}
+body.eng h1{grid-row:1;position:relative;z-index:1;padding-top:12px}
+body.eng #fig{grid-row:2/5;height:100%;overflow:visible;position:relative;z-index:0}
+body.eng #txt{grid-row:3;position:relative;z-index:1}
+body.eng #eq{grid-row:4;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none}
+body.eng #txt:empty{display:none}
+body.eng footer{grid-row:5;position:relative;z-index:1;margin-top:0;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+/* Handy hochkant: Zusatzknöpfe in eine eigene Zeile, Zurück nur als Pfeil. Was trotzdem nicht passt, bricht um, statt aus dem Bild zu rutschen. */
+@media (max-width:700px){#extras{order:9;flex-basis:100%;margin:0}#next{margin-left:auto}footer{gap:8px}button,#menu{padding:10px 12px}#cnt{min-width:0}}
+@media (max-width:420px){#prev .lbl{display:none}}
+svg .ln{stroke:var(--fg);stroke-width:5;stroke-linecap:round;fill:none}
+svg .thin{stroke:var(--fg);stroke-width:3;stroke-linecap:round;fill:none}
+svg .da{stroke:var(--mut);stroke-width:3;stroke-dasharray:12 9;fill:none}
+svg .hi{stroke:var(--c3);stroke-width:5;stroke-linecap:round;fill:none}
+svg .zk{stroke:var(--c2);stroke-width:3;stroke-dasharray:10 8;fill:none}
+/* Zirkelbögen in der Farbe ihrer Ecke: A rot, B lila, C orange */
+svg .zA,svg .zB,svg .zC{stroke-width:3.5;stroke-dasharray:10 8;fill:none}
+svg .zA{stroke:#d81e1e}svg .zB{stroke:#8b3fd1}svg .zC{stroke:#e08a00}
+svg .fA{fill:#d81e1e}svg .fB{fill:#8b3fd1}svg .fC{fill:#e08a00}svg .fD{fill:var(--c4)}
+svg text.fA,svg text.fB,svg text.fC,svg text.fD{font:700 30px system-ui,sans-serif}
+svg .wd{stroke:none}
+svg .n{fill:var(--mut);opacity:.3}
+svg .c1{fill:var(--c1);opacity:.62}
+svg .c2{fill:var(--c2);opacity:.62}
+svg .c3{fill:var(--c3);opacity:.62}
+svg .cr{fill:#d81e1e;opacity:.62}
+svg .tx{fill:var(--fg);font:700 30px system-ui,sans-serif}
+svg .ts{fill:var(--fg);font:600 24px system-ui,sans-serif}
+svg .tr{fill:#d81e1e}
+svg .tc1{fill:var(--c1)}
+svg .tc3{fill:var(--c3)}
+svg .pt{fill:var(--fg)}
+svg .mk{fill:var(--c3)}
+svg .hd{fill:var(--c1);opacity:.28}
+svg .ip{fill:var(--c2)}
+svg .hs{fill:var(--mut);opacity:.55}
+svg .pool{fill:var(--c1);opacity:.25;stroke:var(--c1);stroke-width:3}
+/* Steinrand um den Goldfischteich. Der Rand berührt den Zaun, das Wasser liegt innen. */
+svg .scherbe{fill:var(--mut);opacity:.3;stroke:var(--fg);stroke-width:2}
+svg .wasser{fill:#4a9fe0;opacity:.55}
+svg .welle{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.8}
+svg .stein{fill:var(--mut);opacity:.75}
+svg .fisch{fill:#f08a24}
+svg .brett{fill:#c8955c;opacity:.45}
+svg .tisch{fill:#a0632d;opacity:.55;stroke:var(--fg);stroke-width:3}
+svg .prand{fill:var(--mut);opacity:.35;stroke:var(--mut);stroke-width:2}
+svg .grass{fill:var(--c3);opacity:.12}
+svg .fence{stroke:#8a5a2b;stroke-width:7;stroke-linejoin:round;fill:none}
+svg .gr{stroke:var(--mut);stroke-width:1;opacity:.45}
+svg .ax{stroke:var(--fg);stroke-width:3.5;fill:none}
+svg .axf{fill:var(--fg)}
+svg .px{stroke:var(--c1);stroke-width:5;stroke-linecap:round;fill:none}
+svg .pxf{fill:var(--c1)}
+svg .py{stroke:var(--c3);stroke-width:5;stroke-linecap:round;fill:none}
+svg .pyf{fill:var(--c3)}
+svg .meer{fill:#4a9fe0;opacity:.25}
+svg .insel{fill:#e2c27a;opacity:.85;stroke:#b8954a;stroke-width:3}
+svg .schatz{stroke:#d81e1e;stroke-width:8;stroke-linecap:round}
+svg .palme{fill:var(--c3);opacity:.8}
+svg .stamm{stroke:#8a5a2b;stroke-width:7;stroke-linecap:round}
+svg .strasse{stroke:#c9c4b5;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;fill:none}
+svg .geb{fill:#8d8f96;opacity:.75}
+svg .hof{fill:#cfc6b0;opacity:.8}
+svg .wald{fill:#3f8f4e;opacity:.45}
+svg .bahn{fill:#d0573c;opacity:.7}
+svg .rasen{fill:#4caf50;opacity:.55}
+svg .grad{stroke:#fff;stroke-width:2.5;opacity:.85;stroke-dasharray:8 6}
+svg .gradw{stroke:#ffd84d;stroke-width:4;stroke-dasharray:12 8}
+svg .pin{fill:#d81e1e;stroke:#fff;stroke-width:3}
+svg .sn{fill:var(--fg);font:600 22px system-ui,sans-serif;opacity:.75}
+svg .ms{stroke:var(--c3);stroke-width:4;fill:none}
+svg .ucirc{stroke:var(--c1);stroke-width:4;fill:none}
+svg .bad{stroke:#d81e1e;stroke-width:3;stroke-dasharray:10 8;fill:none}
+svg .wood{fill:#b5833c;opacity:.55}
+svg .rail{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
+svg .rail1{stroke:var(--c1);stroke-width:10;stroke-linecap:round}
+svg .lab{fill:var(--bg);opacity:.9}
+svg .tm{fill:var(--fg);font:700 26px system-ui,sans-serif}
+svg .tn{fill:var(--fg);font:600 24px system-ui,sans-serif}
+svg .g1{stroke:var(--c1);stroke-width:6;stroke-linecap:round;fill:none}
+svg .g2{stroke:var(--c2);stroke-width:6;stroke-linecap:round;fill:none}
+svg .grot{stroke:#d81e1e;stroke-width:6;stroke-linecap:round;fill:none}
+svg .miss{stroke:var(--mut);stroke-width:4;fill:none}
+#eq .zl{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.55em;text-align:left;font-size:.82em}
+#eq .zl .b{font-weight:600}
+#eq .zl span:nth-child(3n+1){white-space:nowrap}
+svg .merkbox{fill:rgba(18,161,80,.08);stroke:var(--c3);stroke-width:3}
+svg .tc2{fill:var(--c2)}
+svg .arc{stroke:var(--c1);stroke-width:4;fill:none}
+svg .arc2{stroke:var(--c2);stroke-width:4;fill:none}
+svg .arc3{stroke:var(--c3);stroke-width:4;fill:none}
+svg .arcn{stroke:var(--mut);stroke-width:3;fill:none}
+svg .lap{fill:var(--mut);opacity:.25}
+svg .scr{fill:var(--c1);opacity:.12}
+svg .geo{fill:var(--c1);opacity:.07;stroke:none}
+svg .geoL{stroke:var(--c1);stroke-width:2;fill:none;opacity:.7}
+svg .tick{stroke:var(--c1);stroke-width:1.6;opacity:.8}
+svg .tk{fill:var(--c1);font:600 18px system-ui,sans-serif;opacity:.9}
+svg .tki{fill:var(--mut);font:600 16px system-ui,sans-serif}
+svg .tkb{fill:var(--c1);font:800 26px system-ui,sans-serif}
+svg .tkr{fill:#d81e1e;font:800 26px system-ui,sans-serif}
+svg .tkn{fill:var(--fg);font:800 26px system-ui,sans-serif}
+svg .gh{stroke:var(--c1);stroke-width:1.4;opacity:.45}
+svg .tkc{fill:var(--c1);font:600 16px system-ui,sans-serif;opacity:.85}
+svg .house{fill:var(--mut);opacity:.2}
+svg .roof{fill:#b5533c;opacity:.28}
+svg .karo{stroke:var(--mut);stroke-width:1;opacity:.45}
+svg .vf{fill:var(--c1);opacity:.14;stroke:none}
+svg .vf1{fill:var(--c1);opacity:.5;stroke:none}
+svg .vl{stroke:var(--fg);stroke-width:2;fill:none;opacity:.7}
+svg .ja{stroke:var(--c3);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+svg .nein{stroke:#d81e1e;stroke-width:7;stroke-linecap:round;fill:none}
+svg .trenn{stroke:var(--line);stroke-width:2}
+svg .ubox{fill:var(--btn);stroke:var(--fg);stroke-width:3}
+svg .p1{stroke:var(--c1);stroke-width:4;fill:none;stroke-linecap:round}
+svg .p1f{fill:var(--c1)}
+svg .p2{stroke:var(--c2);stroke-width:4;fill:none;stroke-linecap:round}
+svg .p2f{fill:var(--c2)}
+svg .t26{fill:var(--fg);font:600 26px system-ui,sans-serif}
+svg .t30{fill:var(--fg);font:600 30px system-ui,sans-serif}
+svg .t34{fill:var(--fg);font:700 34px system-ui,sans-serif}
+svg .b28{fill:var(--fg);font:700 28px system-ui,sans-serif}
+svg .strich{stroke:var(--c1);stroke-width:4;stroke-linecap:round}
+svg .b26{fill:var(--fg);font:700 26px system-ui,sans-serif}
+svg .vf2{fill:var(--c1);opacity:.28;stroke:none}
+svg .vg{stroke:var(--fg);stroke-width:1.2;opacity:.55}
+svg .f1{fill:var(--c1)!important}
+svg .f2{fill:var(--c2)!important}
+svg .f3{fill:var(--c3)!important}
+svg .gha{stroke:var(--c1);stroke-width:1.6;fill:none;opacity:.5}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<svg id="fig" viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="txt"></div>
+<div id="eq"></div>
+<footer>
+  <a id="menu" href="./#geometrie">Menü</a><button id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fo" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="prev" aria-label="Zurück">‹<span class="lbl"> Zurück</span></button><span id="cnt"></span>
+  <div id="extras"></div>
+  <button id="next">Weiter ›</button>
+</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const P = (x, y) => ({ x, y });
+const M = P(400, 260);
+// Winkel mathematisch: gegen den Uhrzeigersinn, 0° zeigt nach rechts.
+const pol = (r, w, c = M) => P(c.x + r * Math.cos(rad(w)), c.y - r * Math.sin(rad(w)));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const dirOf = (c, p) => (deg(Math.atan2(-(p.y - c.y), p.x - c.x)) + 360) % 360;
+const f = n => n.toFixed(1);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+// Gradzahl in der Farbe ihres Winkelbogens (Klasse wie beim wedge)
+const kz = (c, v) => `<span class="k ${c}">${v}°</span>`;
+// Winkelname in der Farbe seines Bogens
+const kg = (c, s) => `<span class="k ${c}">${s}</span>`;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lines = (arr, n = arr.length) => arr.slice(0, n).map((l, i) => `<div class="${i < n - 1 ? 'dim' : ''}">${l}</div>`).join('');
+const text = (p, s, c = 'tx') => `<text class="${c}" x="${f(p.x)}" y="${f(p.y)}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+const seg = (p, q, c = 'ln') => `<line class="${c}" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(q.x)}" y2="${f(q.y)}"/>`;
+const dot = (p, r = 8, c = 'pt') => `<circle class="${c}" cx="${f(p.x)}" cy="${f(p.y)}" r="${r}"/>`;
+const circ = (m, r, c = 'thin') => `<circle class="${c}" cx="${f(m.x)}" cy="${f(m.y)}" r="${f(r)}"/>`;
+const handle = p => `<circle class="hd" cx="${f(p.x)}" cy="${f(p.y)}" r="22"/>` + dot(p, 8);
+const poly = (ps, c = 'ln') => `<polygon class="${c}" points="${ps.map(p => f(p.x) + ',' + f(p.y)).join(' ')}"/>`;
+// Gerade durch p mit Richtung w, über das Bild hinaus verlängert.
+const xline = (p, w, c = 'ln') => seg(pol(900, w, p), pol(900, w + 180, p), c);
+// Winkelfläche gegen den Uhrzeigersinn von a1 nach a2, Beschriftung außerhalb des Bogens.
+function wedge(c, a1, a2, r, cls, label, tcls = 'tx', cap = 250) {
+  let d = ((a2 - a1) % 360 + 360) % 360; if (d === 0 && a2 !== a1) d = 360; if (d <= 0) return '';
+  const p1 = pol(r, a1, c), p2 = pol(r, a1 + d, c);
+  let s = d >= 360 ? `<circle class="wd ${cls}" cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"/>`
+    : `<path class="wd ${cls}" d="M${f(c.x)} ${f(c.y)}L${f(p1.x)} ${f(p1.y)}A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${f(p2.x)} ${f(p2.y)}Z"/>`;
+  if (label) {
+    const half = String(label).length * 8.5 + 8;
+    const lr = Math.min(cap, Math.max(r + 40, half / Math.tan(rad(Math.min(d, 178) / 2))));
+    s += text(pol(lr, a1 + d / 2, c), label, tcls);
+  }
+  return s;
+}
+// Innenwinkel an Ecke v zwischen den Strahlen zu p und q (kleinerer Winkel).
+function inner(v, p, q, r, cls, label, tcls, cap) {
+  let a1 = dirOf(v, p), a2 = dirOf(v, q);
+  if (((a2 - a1) % 360 + 360) % 360 > 180) [a1, a2] = [a2, a1];
+  return wedge(v, a1, a2, r, cls, label, tcls, cap);
+}
+const angleAt = (v, p, q) => { const d = Math.abs(dirOf(v, p) - dirOf(v, q)); return d > 180 ? 360 - d : d; };
+const cm = px => (Math.round(px / 5) / 10).toFixed(1).replace('.', ',');
+// Beschriftung eines Innenwinkels außen an der Ecke v, damit sie auch bei spitzen Winkeln lesbar bleibt.
+function outLab(v, p, q, s, cls = 'tx') {
+  const a1 = dirOf(v, p), a2 = dirOf(v, q), d = ((a2 - a1) % 360 + 360) % 360;
+  const w = (d <= 180 ? a1 + d / 2 : a2 + (360 - d) / 2) + 180, ux = Math.cos(rad(w)), uy = Math.sin(rad(w)), hw = 8.5 * String(s).length;
+  const pt = pol(26 + hw * Math.abs(ux) + 16 * Math.abs(uy), w, v);
+  return text(P(clamp(pt.x, hw + 6, 794 - hw), clamp(pt.y, 18, 502)), s, cls);
+}
+
+// Zeichen für den rechten Winkel an v zwischen den Richtungen w und w + 90°: Winkelbogen mit Punkt, wie im Schulbuch.
+function rmark(v, w, s = 24, c = 'thin') {
+  const r = s * 1.25, a = pol(r, w, v), b = pol(r, w + 90, v), d = pol(r * 0.6, w + 45, v);
+  return `<path class="${c}" d="M${f(a.x)} ${f(a.y)}A${r} ${r} 0 0 0 ${f(b.x)} ${f(b.y)}"/><circle cx="${f(d.x)}" cy="${f(d.y)}" r="${s > 30 ? 5 : 4}" style="fill:var(--fg)"/>`;
+}
+// Abstand von p zur Strecke a b
+function dSeg(p, a, b) {
+  const vx = b.x - a.x, vy = b.y - a.y, t = clamp(((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy), 0, 1);
+  return Math.hypot(p.x - a.x - t * vx, p.y - a.y - t * vy);
+}
+const join = arr => arr.filter(Boolean).join(' &nbsp;&nbsp; ');
+// ---------- Gemeinsame Hilfen der Geometrie-Stunden ----------
+const ray = (v, w, len, c = 'ln') => seg(v, pol(len, w, v), c);
+// Winkelbogen als Linie, gegen den Uhrzeigersinn von a1 nach a2
+function arc(c, a1, a2, r, cls = 'arc') {
+  const d = ((a2 - a1) % 360 + 360) % 360, p1 = pol(r, a1, c), p2 = pol(r, a1 + d, c);
+  return `<path class="${cls}" d="M${f(p1.x)} ${f(p1.y)}A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${f(p2.x)} ${f(p2.y)}"/>`;
+}
+// Balken von p nach q mit Dicke th, nach der Seite side (+1 links, −1 rechts der Richtung)
+function bar(p, q, th, cls, side = 0) {
+  const l = dist(p, q), nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l;
+  const o1 = side ? 0 : -th / 2, o2 = side ? -side * th : th / 2;
+  const sh = (pt, o) => P(pt.x + nx * o, pt.y + ny * o);
+  return poly([sh(p, o1), sh(q, o1), sh(q, o2), sh(p, o2)], cls);
+}
+// Text mit eigenem Anker (start, middle, end)
+const textA = (p, s, c, a) => text(p, s, c).replace('text-anchor="middle"', `text-anchor="${a}"`);
+// Ergebniszeilen: Formel, Spiegelstrich, Beschriftung. Die Spiegelstriche stehen untereinander.
+const zl = rows => { const r = rows.filter(Boolean); return r.length ? `<div class="zl">${r.map(([fo, be]) => `<span>${fo}</span><span class="b">–</span><span class="b">${be}</span>`).join('')}</div>` : ''; };
+// Rechenzeilen untereinander, alle gleich gut sichtbar
+const zeilen = arr => arr.filter(Boolean).map(l => `<div>${l}</div>`).join('');
+// Wert in der Farbe seines Bildteils
+const kf = (c, s) => `<span class="k ${c}">${s}</span>`;
+// Liegt p im Dreieck a b c?
+function imDreieck(p, a, b, c) {
+  const d = (u, v, w) => (u.x - w.x) * (v.y - w.y) - (v.x - w.x) * (u.y - w.y);
+  const d1 = d(p, a, b), d2 = d(p, b, c), d3 = d(p, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+// Merkkasten: füllt die Folie. Bausteine für Textzeilen.
+const MVB = '0 0 1060 650';
+const mt = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dominant-baseline="central" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
+const mfarbe = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
+const mbox = () => `<rect class="merkbox" x="14" y="12" width="1032" height="626" rx="16"/>`;
+
+// ---------- Ein Dreieck beschriften ----------
+// Winkelfarben wie in Plenum 8, Winkelsumme: α blau, β gelb, γ grün.
+const TA = P(150, 400), TB = P(650, 400), TC = P(440, 80);
+const GR = ['α', 'β', 'γ'], CL = ['c1', 'c2', 'c3'];
+const G = i => kg(CL[i], GR[i]);
+const mitte = (p, q) => P((p.x + q.x) / 2, (p.y + q.y) / 2);
+// Punkt p um d von g weggeschoben
+const weg = (p, g, d) => { const l = dist(p, g) || 1; return P(p.x + (p.x - g.x) / l * d, p.y + (p.y - g.y) / l * d); };
+function beschFig() {
+  let s = '';
+  if (vis('winkel')) s += inner(TA, TB, TC, 62, 'c1', 'α', 'tx f1') + inner(TB, TA, TC, 62, 'c2', 'β', 'tx f2') + inner(TC, TA, TB, 62, 'c3', 'γ', 'tx f3');
+  s += poly([TA, TB, TC]);
+  if (vis('ecken')) {
+    // Pfeil gegen den Uhrzeigersinn um den Schwerpunkt
+    const S = P((TA.x + TB.x + TC.x) / 3, (TA.y + TB.y + TC.y) / 3), q = pol(46, 150, S);
+    s += arc(S, 210, 150, 46, 'thin') + poly([pol(20, 240, q), pol(11, 150, q), pol(11, 330, q)], 'axf');
+    s += text(weg(TA, mitte(TB, TC), 34), 'A') + text(weg(TB, mitte(TA, TC), 34), 'B') + text(weg(TC, mitte(TA, TB), 34), 'C');
+  }
+  if (vis('seiten')) s += text(weg(mitte(TB, TC), TA, 30), 'a') + text(weg(mitte(TA, TC), TB, 30), 'b') + text(weg(mitte(TA, TB), TC, 32), 'c');
+  return s;
+}
+// Ecke antippen: Eckpunkte. Seite antippen: Seiten. In eine Ecke hinein tippen: Winkel.
+function beschHit(p) {
+  const d = Math.min(dist(p, TA), dist(p, TB), dist(p, TC)), ds = Math.min(dSeg(p, TA, TB), dSeg(p, TB, TC), dSeg(p, TC, TA));
+  if (imDreieck(p, TA, TB, TC)) return d < 130 ? 'winkel' : ds < 32 ? 'seiten' : 'ecken';
+  return d < 75 ? 'ecken' : ds < 50 ? 'seiten' : null;
+}
+
+// ---------- Dreiecksarten ----------
+// Dreieck aus Grundseite L und den Winkeln an A und B
+const dreieck = (x0, y0, L, al, be) => { const t = L * Math.sin(rad(be)) / Math.sin(rad(al + be)); return [P(x0, y0), P(x0 + L, y0), P(x0 + t * Math.cos(rad(al)), y0 - t * Math.sin(rad(al)))]; };
+// Name und zwei Zeilen Beschreibung unter einem Dreieck
+const unter = (x, y, [n, z1, z2]) => text(P(x, y), n, 'b28') + text(P(x, y + 40), z1, 't26') + text(P(x, y + 74), z2, 't26');
+// Kleiner Querstrich in der Mitte einer Seite: gleich lange Seiten
+const marke = (p, q) => { const m = mitte(p, q), w = dirOf(p, q); return seg(pol(13, w + 90, m), pol(13, w - 90, m), 'strich'); };
+
+// Nach Winkeln. [Ecken, Winkel bei A, B, C, Texte]. Alle Winkel in Zehnerschritten.
+const WD = [[dreieck(30, 330, 230, 60, 70), [60, 70, 50], ['spitzwinklig', 'alle Winkel', 'kleiner als 90°']],
+  [dreieck(350, 330, 250, 90, 40), [90, 40, 50], ['rechtwinklig', 'ein Winkel', 'genau 90°']],
+  [dreieck(690, 330, 340, 40, 30), [40, 30, 110], ['stumpfwinklig', 'ein Winkel', 'größer als 90°']]];
+function winkelFig() {
+  let s = '';
+  WD.forEach(([E, w, tx], i) => {
+    const auf = vis('w' + i);
+    E.forEach((v, j) => {
+      const wichtig = auf && (i === 0 || w[j] >= 90);
+      s += inner(v, E[(j + 1) % 3], E[(j + 2) % 3], 38, wichtig ? 'c1' : 'n', w[j] + '°', wichtig ? 't26 f1' : 't26');
+      if (wichtig && w[j] === 90) s += rmark(v, 0, 30);
+    });
+    s += poly(E);
+    if (auf) s += unter((E[0].x + E[1].x) / 2, 385, tx);
+  });
+  return s;
+}
+const winkelHit = p => 'w' + (p.x < 320 ? 0 : p.x < 670 ? 1 : 2);
+
+// Nach Seiten. [Ecken, Längen der Seiten a, b, c, gleich lange Seiten, Texte]. 50 Bildpunkte sind 1 cm.
+const SD = [[[P(40, 330), P(290, 330), P(165, 113.5)], ['5 cm', '5 cm', '5 cm'], [1, 1, 1], ['gleichseitig', 'alle Seiten', 'gleich lang']],
+  [[P(380, 330), P(680, 330), P(530, 130)], ['5 cm', '5 cm', '6 cm'], [1, 1, 0], ['gleichschenklig', 'zwei Seiten', 'gleich lang']],
+  [[P(740, 330), P(1040, 330), P(852.5, 164.6)], ['5 cm', '4 cm', '6 cm'], [0, 0, 0], ['unregelmäßig', 'alle Seiten', 'verschieden lang']]];
+function seitenFig() {
+  let s = '';
+  SD.forEach(([E, l, gl, tx], i) => {
+    const auf = vis('s' + i);
+    s += poly(E);
+    // Seite a liegt gegenüber von A, also zwischen B und C. Entsprechend b und c.
+    [0, 1, 2].forEach(j => {
+      const p = E[(j + 1) % 3], q = E[(j + 2) % 3], g = auf && gl[j];
+      if (g) s += seg(p, q, 'g1') + marke(p, q);
+      s += text(weg(mitte(p, q), E[j], j === 2 ? 36 : 56), l[j], g ? 't26 f1' : 't26');
+    });
+    if (auf) s += unter((E[0].x + E[1].x) / 2, 415, tx);
+  });
+  return s;
+}
+const seitenHit = p => 's' + (p.x < 335 ? 0 : p.x < 710 ? 1 : 2);
+
+// ---------- Zwei Namen: Satteldach und Geodreieck ----------
+// Das Satteldach stammt aus Plenum 8, Winkelsumme. Dachneigung 30°, oben 120°.
+const DL = P(40, 300), DR = P(500, 300), DT = P(270, 300 - 230 * Math.tan(rad(30)));
+const GL = P(574, 300), GRE = P(1006, 300), GT = P(790, 84), GM = P(790, 300);
+function namenFig() {
+  // Dach
+  let s = `<rect class="house" x="80" y="300" width="380" height="100"/>` + poly([DL, DR, DT], 'roof') + poly([DL, DR, DT]);
+  s += seg(P(80, 300), P(80, 400), 'thin') + seg(P(460, 300), P(460, 400), 'thin') + seg(P(20, 400), P(520, 400), 'thin');
+  s += wedge(DL, 0, 30, 60, 'n', '30°', 't26') + wedge(DR, 150, 180, 60, 'n', '30°', 't26');
+  s += wedge(DT, 210, 330, 50, vis('d2') ? 'c1' : 'n', '120°', vis('d2') ? 't26 f1' : 't26');
+  if (vis('d1')) s += seg(DL, DT, 'g1') + seg(DR, DT, 'g1') + marke(DL, DT) + marke(DR, DT) + text(P(270, 440), 'gleichschenklig', 'b28');
+  if (vis('d2')) s += text(P(270, 480), 'stumpfwinklig', 'b28');
+  // Geodreieck
+  s += poly([GL, GRE, GT], 'geo') + poly([GL, GRE, GT], 'geoL') + arc(GM, 0, 180, 148, 'gha') + arc(GM, 0, 180, 94, 'gha');
+  for (let i = -70; i <= 70; i += 5) s += seg(P(GM.x + i * 2.7, 300), P(GM.x + i * 2.7, 300 - (i % 10 ? 6 : 10)), 'tick');
+  s += wedge(GL, 0, 45, 60, 'n', '45°', 't26') + wedge(GRE, 135, 180, 60, 'n', '45°', 't26');
+  s += wedge(GT, 225, 315, 50, vis('g2') ? 'c1' : 'n', '90°', vis('g2') ? 't26 f1' : 't26');
+  if (vis('g2')) s += rmark(GT, 225, 40) + text(P(790, 480), 'rechtwinklig', 'b28');
+  if (vis('g1')) s += seg(GL, GT, 'g1') + seg(GRE, GT, 'g1') + marke(GL, GT) + marke(GRE, GT) + text(P(790, 440), 'gleichschenklig', 'b28');
+  return s;
+}
+// Oben an der Spitze antippen: Name nach den Winkeln. Sonst: Name nach den Seiten.
+function namenHit(p) {
+  const li = p.x < 540, T = li ? DT : GT;
+  if (p.y > 420) return (li ? 'd' : 'g') + (p.y < 460 ? 1 : 2);
+  return (li ? 'd' : 'g') + (dist(p, T) < 115 ? 2 : 1);
+}
+
+// ---------- Merkkasten ----------
+function merk() {
+  const h = (y, s) => mt(44, y, s, 36, 700);
+  const z = (y, w, be) => mt(84, y, w, 38, 700) + mt(414, y, '–', 36) + mt(462, y, be, 38);
+  return mbox() + h(64, 'Dreiecke nach den Winkeln') + z(134, 'spitzwinklig', 'alle Winkel kleiner als 90°') + z(204, 'rechtwinklig', 'ein Winkel genau 90°') + z(274, 'stumpfwinklig', 'ein Winkel größer als 90°')
+    + h(376, 'Dreiecke nach den Seiten') + z(446, 'gleichseitig', 'alle Seiten gleich lang') + z(516, 'gleichschenklig', 'zwei Seiten gleich lang') + z(586, 'unregelmäßig', 'alle Seiten verschieden lang');
+}
+
+const STEPS = [
+  { t: 'Ein Dreieck beschriften', vb: '0 30 800 430', seq: 1, parts: ['ecken', 'seiten', 'winkel'], hit: beschHit, fig: beschFig,
+    txt: 'Wie beschriftet man ein Dreieck?',
+    eq: () => zl([vis('ecken') && ['A, B, C', 'Eckpunkte, gegen den Uhrzeigersinn'], vis('seiten') && ['a, b, c', 'Seiten, a liegt gegenüber von A'], vis('winkel') && [`${G(0)}, ${G(1)}, ${G(2)}`, 'Winkel, α liegt bei A']]) },
+  { t: 'Dreiecke nach ihren Winkeln', vb: '0 50 1060 450', seq: 1, parts: ['w0', 'w1', 'w2'], hit: winkelHit, fig: winkelFig,
+    txt: () => done() ? 'Nach den Winkeln gibt es drei Arten von Dreiecken.' : 'Vergleiche die Winkel. Was fällt auf?' },
+  { t: 'Dreiecke nach ihren Seiten', vb: '0 80 1060 450', seq: 1, parts: ['s0', 's1', 's2'], hit: seitenHit, fig: seitenFig,
+    txt: () => done() ? 'Nach den Seiten gibt es drei Arten von Dreiecken.' : 'Vergleiche die Seitenlängen. Was fällt auf?' },
+  { t: 'Jedes Dreieck hat zwei Namen', vb: '0 60 1060 450', seq: 1, parts: ['d1', 'd2', 'g1', 'g2'], hit: namenHit, fig: namenFig,
+    txt: () => done() ? 'Ein Name sagt etwas über die Seiten, der andere über die Winkel.' : 'Ein Satteldach und ein Geodreieck. Welche Dreiecksarten erkennst du?' },
+  { t: 'Das merken wir uns', vb: MVB, fig: merk }
+];
+
+
+// ---------- Ablauf ----------
+// sub zählt bei Folien mit rv: n die schon aufgedeckten Schritte (1 bis n).
+let step = 0, pair = 0, shown = false, sub = 0, shownStep = -1;
+// Einzeln antippbare Lösungen: st.parts nennt die Teile, st.hit(p) liefert den getroffenen Teil.
+let opened = new Set();
+const vis = k => shown || opened.has(k);
+const done = (st = STEPS[step]) => (shown && sub >= (st.rv || 1)) || !!(st.parts && st.parts.every(k => opened.has(k)));
+function flip(k) {
+  if (shown) { shown = false; opened = new Set(STEPS[step].parts); }
+  if (opened.has(k)) opened.delete(k); else opened.add(k);
+}
+const txv = x => (typeof x === 'function' ? x() : x) || '';
+function put(st, o = {}) {
+  $('title').textContent = o.t ?? txv(st.t);
+  $('txt').textContent = o.txt ?? txv(st.txt);
+  $('eq').innerHTML = o.eq ?? (st.eq ? st.eq() : '');
+}
+// Überschrift, Text und Rechnung bekommen gleich beim Betreten der Folie den Platz ihres vollsten Zustands.
+// So bleibt die Zeichnung gleich groß, wenn unten Schritte dazukommen. st.each(m) misst weitere Zustände.
+const BOX = ['title', 'txt', 'eq'];
+// Folien mit gleichem grp (eine Herleitung über mehrere Folien) teilen sich den Platz des längsten Stands.
+function reserve(st) {
+  const keep = [shown, sub], hi = BOX.map(() => 0);
+  BOX.forEach(id => { $(id).style.minHeight = ''; });
+  const m = (o, g = st) => { put(g, o); BOX.forEach((id, i) => { hi[i] = Math.max(hi[i], $(id).offsetHeight); }); };
+  for (const g of st.grp ? STEPS.filter(s => s.grp === st.grp) : [st]) {
+    for (let i = 0; i <= (g.rv || 0); i++) { shown = i > 0; sub = i; m(undefined, g); }
+    [shown, sub] = keep;
+    if (g.parts) { const o = opened; opened = new Set(g.parts); m(undefined, g); opened = o; }
+    if (g.each) g.each(o => m(o, g));
+  }
+  m();
+  BOX.forEach((id, i) => { $(id).style.minHeight = hi[i] + 'px'; });
+}
+// Was trotzdem größer wird, behält seinen Platz bis zur nächsten Folie.
+const grow = () => BOX.forEach(id => { const e = $(id), h = e.offsetHeight; if (h > parseFloat(e.style.minHeight || 0)) e.style.minHeight = h + 'px'; });
+// Folien mit eng: Die Zeichnung reicht bis zur Knopfleiste. Der Ausschnitt vb kommt ganz über die Schritte darunter,
+// der übrige Platz zeigt, was über den Ausschnitt hinausläuft.
+function engVb(st) {
+  const g = $('fig').getBoundingClientRect(), unten = ($('txt').offsetHeight ? $('txt') : $('eq')).getBoundingClientRect().top;
+  const [x, y, w, h] = st.vb.split(' ').map(Number), sc = Math.min(g.width / w, (unten - g.top - 6) / h);
+  if (!(sc > 0)) return;
+  const W = g.width / sc, H = g.height / sc;
+  $('fig').setAttribute('viewBox', `${f(x - (W - w) / 2)} ${f(y)} ${f(W)} ${f(H)}`);
+}
+function render() {
+  const st = STEPS[step];
+  if (shownStep !== step) { document.body.classList.toggle('eng', !!st.eng); document.body.classList.toggle('ohnetxt', !st.txt); reserve(st); }
+  $('fig').setAttribute('viewBox', (typeof st.vb === 'function' ? st.vb() : st.vb) || '0 0 800 520');
+  // Beim Folienwechsel das Bild ganz leeren und neu aufbauen lassen. Safari auf dem iPad lässt sonst Reste der vorigen Folie stehen.
+  if (shownStep !== step) { const g = $('fig'); g.innerHTML = ''; g.style.display = 'none'; void g.offsetHeight; g.style.display = ''; }
+  // Vollflächiger Hintergrund als erstes Element: Safari auf dem iPad zeichnet so bei jedem Schritt das ganze Bild neu und lässt keine Reste stehen.
+  $('fig').innerHTML = '<rect x="-4000" y="-4000" width="9000" height="9000" style="fill:var(--bg)"/>' + st.fig();
+  put(st); grow();
+  if (st.eng) engVb(st);
+  if (shownStep !== step) {
+    shownStep = step;
+    $('extras').innerHTML = (st.btns || []).map((b, i) => `<button data-b="${i}">${b.l}</button>`).join('');
+    $('cnt').textContent = `${step + 1} / ${STEPS.length}`;
+  }
+  $('prev').disabled = step === 0 && !(shown && sub > 0) && !(st.seq && opened.size);
+  $('next').disabled = step === STEPS.length - 1 && !((st.rv || st.seq) && !done(st));
+  const bs = $('extras').children || [];
+  for (let i = 0; i < bs.length; i++) bs[i].disabled = !!(st.btns[i].dis && st.btns[i].dis());
+}
+// end: beim Zurückgehen auf der vorigen Folie mit allen Schritten aufgedeckt landen.
+function go(d, end) {
+  const n = step + d; if (n < 0 || n >= STEPS.length) return;
+  step = n; pair = 0; shown = false; sub = 0; opened = new Set();
+  if (typeof onGo === 'function') onGo();
+  if (STEPS[step].enter) STEPS[step].enter();
+  if (end && STEPS[step].seq) opened = new Set(STEPS[step].parts);
+  else if (end && STEPS[step].rv) { shown = true; sub = STEPS[step].rv; }
+  render();
+}
+// Zurück nimmt immer nur einen Schritt zurück. Erst am Anfang einer Folie geht es zur vorigen.
+const back = () => {
+  const st = STEPS[step];
+  if (st.seq && opened.size) {
+    const ch = st.chunks && [...st.chunks].reverse().find(c => c.some(k => opened.has(k)));
+    if (ch) ch.forEach(k => opened.delete(k)); else opened.delete([...st.parts].reverse().find(k => opened.has(k)));
+    if (st.open) st.open(); render();
+  }
+  else if (st.rv && shown && sub > 0) { sub--; shown = sub > 0; render(); } else go(-1, true);
+};
+$('prev').addEventListener('click', back);
+// Bei Folien mit verdecktem Ergebnis deckt jeder Druck einen Schritt auf, danach geht es weiter.
+// Folien mit seq: Weiter deckt die Teile einzeln in ihrer Reihenfolge auf.
+const fwd = () => {
+  const st = STEPS[step];
+  if (st.seq && !done(st)) {
+    if (shown) { shown = false; opened = new Set(st.parts); }
+    // chunks: Weiter deckt die nächste Gruppe ganz auf, einzeln antippen geht weiter.
+    const ch = st.chunks && st.chunks.find(c => !c.every(k => opened.has(k)));
+    if (ch) ch.forEach(k => opened.add(k)); else opened.add(st.parts.find(k => !opened.has(k)));
+    if (st.open) st.open(); render();
+  }
+  else if (st.rv && !done(st)) { shown = true; sub = Math.min(st.rv, sub + 1); render(); } else go(1);
+};
+addEventListener('resize', () => { shownStep = -1; render(); });
+$('next').addEventListener('click', fwd);
+$('extras').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  STEPS[step].btns[+b.dataset.b].f(); render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); fwd(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+});
+
+const fig = $('fig'); let down = false, pend = null;
+// Zeigerposition in Bildkoordinaten, auch wenn das Bild mit Rand eingepasst ist.
+function svgPt(e) {
+  const q = fig.createSVGPoint(); q.x = e.clientX; q.y = e.clientY;
+  const r = q.matrixTransform(fig.getScreenCTM().inverse());
+  return P(r.x, r.y);
+}
+const ctr = st => typeof st.c === 'function' ? st.c() : st.c || M;
+fig.addEventListener('pointerdown', e => {
+  const st = STEPS[step], p = svgPt(e), w = dirOf(ctr(st), p);
+  const k = st.hit && st.hit(p);
+  if (k) {
+    if (!st.drag) { flip(k); return render(); }
+    // Auf ziehbaren Folien entscheidet erst die Bewegung: Tippen deckt auf, Ziehen zieht.
+    pend = { k, p }; try { fig.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return;
+  }
+  if (st.tap) { st.tap(w, p); return render(); }
+  if (!st.drag) return;
+  if (st.down && st.down(p) === false) return;
+  down = true; try { fig.setPointerCapture(e.pointerId); } catch (x) {}
+  st.drag(w, p); render(); e.preventDefault();
+});
+fig.addEventListener('pointermove', e => {
+  const st = STEPS[step];
+  if (pend) {
+    const p = svgPt(e); if (dist(p, pend.p) < 10) return;
+    pend = null; if (st.down && st.down(p) === false) return;
+    down = true; st.drag(dirOf(ctr(st), p), p); return render();
+  }
+  if (down && st.drag) { const p = svgPt(e); st.drag(dirOf(ctr(st), p), p); render(); } });
+const up = () => { if (pend) { flip(pend.k); pend = null; return render(); } if (down) { down = false; const st = STEPS[step]; if (st.up) { st.up(); render(); } } };
+fig.addEventListener('pointerup', up); fig.addEventListener('pointercancel', () => { pend = null; up(); });
+if (typeof onGo === 'function') onGo();
+if (STEPS[0].enter) STEPS[0].enter();
+render();
+// Vollbild: Knopf oder Taste F. Nach einem Seitenwechsel holt der erste Tipp das Vollbild zurück.
+(() => {
+  const d = document, el = d.documentElement, b = d.getElementById('fs');
+  if (!b) return;
+  // Als App vom Home-Bildschirm gibt es keine Browserleisten. Vollbild brächte dort nur das X oben links.
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (app || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) { b.hidden = true; return; }
+  const on = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const want = v => { try { if (v === undefined) return sessionStorage.getItem('fs') === '1'; sessionStorage.setItem('fs', v ? '1' : '0'); } catch (e) { return false; } };
+  const call = (o, f) => { if (!f) return; try { const p = f.call(o); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const enter = () => call(el, el.requestFullscreen || el.webkitRequestFullscreen);
+  const exit = () => call(d, d.exitFullscreen || d.webkitExitFullscreen);
+  const toggle = () => { if (on()) { want(false); exit(); } else { want(true); enter(); } };
+  let leaving = false;
+  const sync = () => {
+    const f = on(); el.classList.toggle('fs', f); if (!f) el.classList.remove('wide');
+    b.setAttribute('aria-pressed', f); b.title = f ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+  };
+  const change = () => { sync(); if (!on() && !leaving) want(false); };   // mit X oder Esc beendet
+  b.addEventListener('click', toggle);
+  d.addEventListener('fullscreenchange', change);
+  d.addEventListener('webkitfullscreenchange', change);
+  d.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) { if (!a.hasAttribute('download')) leaving = true; return; }
+    if (!b.contains(e.target) && !on() && want()) enter();
+  }, true);
+  d.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggle(); }
+    else if (e.key !== 'Escape' && !on() && want()) enter();
+  });
+  addEventListener('pagehide', () => { leaving = true; });
+  addEventListener('pageshow', () => { leaving = false; sync(); });
+  sync();
+})();
+// App vom Home-Bildschirm: Sie hat keine Zurück-Taste. Links führen deshalb nur zu eigenen Seiten, und die haben alle einen Weg zum Menü.
+if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const u = new URL(a.href);
+  if (a.hasAttribute('download') || u.origin !== location.origin || !/(\/|\.html)$/.test(u.pathname)) e.preventDefault();
+}, true);
+// Offline: Nach dem ersten Aufruf liegen alle Stunden und Blätter im Speicher.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
