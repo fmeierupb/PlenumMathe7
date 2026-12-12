@@ -23,7 +23,7 @@ h1{margin:0;font-size:clamp(26px,4.2vw,52px);line-height:1.15;min-height:1.2em}
 #fig{flex:1;min-height:0;width:100%;touch-action:none}
 #txt{font-size:clamp(18px,2.6vw,32px);min-height:1.4em;text-align:center}
 #eq{font-size:clamp(22px,3.6vw,44px);font-weight:700;min-height:1.4em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.35}
-#eq .kz.c1{margin:0 .16em 0 .24em}#eq .kz.c3{margin:0 .23em 0 .16em}
+#eq .kp{font-variant-numeric:normal}
 #eq .dim{opacity:.4;font-size:.8em}
 #eq .k.c1{color:var(--c1)}#eq .k.c2{color:var(--c2)}#eq .k.c3{color:var(--c3)}#eq .k.cr{color:#d81e1e}#eq .k.n{color:var(--mut)}#eq .k.fA{color:#d81e1e}#eq .k.fB{color:#8b3fd1}#eq .k.fC{color:#e08a00}#eq .k.fD{color:var(--c4)}
 footer{display:flex;gap:10px;align-items:center;margin-top:10px}
@@ -313,7 +313,31 @@ function ablesen(x, y, l, k) {
   if (k >= 2) s += seg(K(x, y), K(0, y), 'da') + dot(K(0, y), 7, 'pyf') + text(P(O.x + 24, K(0, y).y - 22), y, 'tx tc3');
   return s + dot(K(x, y), 9) + lab(K(x, y), l);
 }
-const kp = (l, x, y) => `${l}(${kg('c1 kz', x)}|${kg('c3 kz', y)})`;
+const kp = (l, x, y) => `${l}<span class="kp">(${kg('c1', x)}<span>|</span>${kg('c3', y)})</span>`;
+// Gleiche Lücken um Zahlen, Klammern und Strich: Die freien Ränder der Zeichen hängen von der Schrift des Geräts ab.
+// Darum wird die echte Tinte jedes Zeichens im Browser gemessen und der Abstand daraus berechnet.
+const inkCv = Object.assign(document.createElement('canvas'), { width: 1000, height: 400 });
+const inkCtx = inkCv.getContext('2d', { willReadFrequently: true }), inkMerk = {};
+// Freier Rand links und rechts eines Textes in Pixeln bei 200 px Schriftgröße, durch Abtasten der gezeichneten Tinte.
+function inkRand(font, t) {
+  const key = font + '|' + t; if (inkMerk[key]) return inkMerk[key];
+  inkCtx.font = font; inkCtx.clearRect(0, 0, 1000, 400); inkCtx.fillText(t, 200, 300);
+  const d = inkCtx.getImageData(0, 0, 1000, 400).data, w = inkCtx.measureText(t).width;
+  let mn = 1e9, mx = -1;
+  for (let i = 0; i < 1000; i++) for (let j = 0; j < 400; j++) if (d[(j * 1000 + i) * 4 + 3] > 100) { if (i < mn) mn = i; mx = i; }
+  return inkMerk[key] = mx < 0 ? [0, 0] : [mn - 200, 200 + w - mx - 1];
+}
+function kpAbstand(root) {
+  root.querySelectorAll('.kp').forEach(el => {
+    const cs = getComputedStyle(el), px = parseFloat(cs.fontSize);
+    const font = `${cs.fontStyle} ${cs.fontWeight} 200px ${cs.fontFamily}`, q = px / 200;
+    const rand = t => inkRand(font, t).map(v => v * q);
+    const [a, b, c] = el.children, G = 0.2 * px;
+    const [, rK] = rand('('), [lK] = rand(')'), [lS, rS] = rand('|'), [lA, rA] = rand(a.textContent), [lB, rB] = rand(c.textContent);
+    a.style.marginLeft = (G - rK - lA) + 'px'; a.style.marginRight = (G - rA - lS) + 'px';
+    b.style.marginRight = (G - rS - lB) + 'px'; c.style.marginRight = (G - rB - lK) + 'px';
+  });
+}
 
 // Mehrere Punkte nacheinander eintragen. Je Punkt drei Schritte: nach rechts, nach oben, Punkt.
 // Die bunten Pfeile stehen nur beim Punkt, der gerade dran ist. Fertige Punkte bleiben als Punkt stehen.
@@ -435,6 +459,7 @@ function put(st, o = {}) {
   $('title').textContent = o.t ?? txv(st.t);
   $('txt').textContent = o.txt ?? txv(st.txt);
   $('eq').innerHTML = o.eq ?? (st.eq ? st.eq() : '');
+  kpAbstand($('eq'));
 }
 // Überschrift, Text und Rechnung bekommen gleich beim Betreten der Folie den Platz ihres vollsten Zustands.
 // So bleibt die Zeichnung gleich groß, wenn unten Schritte dazukommen. st.each(m) misst weitere Zustände.
