@@ -486,6 +486,8 @@ function globus() {
 }
 // Koordinaten der Stelle, auf die wir schauen, für die Knopfleiste. Breite zuerst, Farben wie auf der Kugel.
 function globusKoord() {
+  // Erst wenn Äquator und Nullmeridian gezeichnet sind
+  if (sub < 2) return '';
   const w = (v, plus, minus, c) => { const r = Math.round(v * 100) / 100; return `<span style="color:var(--${c})">${Math.abs(r).toFixed(2).replace('.', ',')}° ${r < 0 ? minus : plus}</span>`; };
   return w(gp, 'N', 'S', 'c3') + ', ' + w(gl, 'E', 'W', 'c1');
 }
