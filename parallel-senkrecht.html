@@ -401,7 +401,7 @@ function viereck() {
 
 // ---------- Erdkugel: Breite und Länge ----------
 // Die Erdkugel wird in der Seite selbst gerechnet (senkrechte Parallelprojektion) und lässt sich drehen und kippen.
-// Ablauf: Erst zeigt der Punkt 0° | 0° genau auf den Betrachter. Dann dreht sich die Kugel um die Länge von Salzkotten,
+// Ablauf: Erst zeigt der Punkt 0° | 0° genau auf den Betrachter, mit der Entfernung zum nächsten Land. Dann dreht sich die Kugel um die Länge von Salzkotten,
 // danach kippt sie um die Breite. Am Ende zeigt Salzkotten genau auf den Betrachter.
 // Küstenlinien: Natural Earth 1:110 Mio. (gemeinfrei), je Ring Länge und Breite in Zehntel Grad.
 // Farben wie auf der Karte danach: Breite grün, Länge blau.
@@ -417,7 +417,7 @@ for (let b = -60; b <= 60; b += 30) ENETZ.push(elinie(l => [l, b], -180, 180, 72
 const EAEQ = elinie(l => [l, 0], -180, 180, 120), ENUL = elinie(b => [0, b], -90, 90, 60);
 // gl, gp: Der Punkt mit Länge gl und Breite gp zeigt gerade auf den Betrachter.
 let gl = 0, gp = 0, gNeu = true, gAnim = false;
-const gZiel = () => [sub >= 3 ? ELON : 0, sub >= 4 ? ELAT : 0];
+const gZiel = () => [sub >= 4 ? ELON : 0, sub >= 5 ? ELAT : 0];
 const gDa = () => { const z = gZiel(); return Math.abs(gl - z[0]) < 1e-3 && Math.abs(gp - z[1]) < 1e-3; };
 function globus() {
   // Beim Betreten der Folie steht die Kugel sofort richtig, auch wenn man von hinten kommt.
@@ -450,17 +450,19 @@ function globus() {
   // Die Bögen wachsen mit der Drehung und der Kippung.
   if (gl > 0.01) s += pf('eld', strich(elinie(l => [l, 0], 0, gl, 12)));
   if (gp > 0.01) s += pf('ebd', strich(elinie(b => [gl, b], 0, gp, 24)));
-  if (sub >= 3 && gDa()) { const a = pr(0, 0); s += t(a.x + 9, a.y + 38, '8,60° O', 'e28 e1'); }
-  if (sub >= 4 && gDa()) { const a = pr(ELON, 38); s += t(a.x + 16, a.y, '51,66° N', 'e28 e3'); }
+  // Schritt 3: Der Schnittpunkt liegt im Golf von Guinea. Nächstes Land ist eine kleine Insel vor Ghana, 570 km nördlich.
+  if (sub === 3 && gDa()) s += t(286, 338, 'nächstes Land', 'e28', 'end') + t(286, 376, '570 km entfernt', 'e28', 'end');
+  if (sub >= 4 && gDa()) { const a = pr(0, 0); s += t(a.x + 9, a.y + 38, '8,60° O', 'e28 e1'); }
+  if (sub >= 5 && gDa()) { const a = pr(ELON, 38); s += t(a.x + 16, a.y, '51,66° N', 'e28 e3'); }
   const o = pr(ELON, ELAT);
   s += dot(o, 11, 'eort') + t(o.x + 20, o.y + 32 - 60 * k, 'Salzkotten', 'e28 er');
   // Blickpunkt: Diese Stelle der Kugel zeigt genau auf den Betrachter.
   if (sub >= 2) s += `<circle class="blick" cx="300" cy="300" r="17"/>`;
   // Rechte Spalte: die Erklärungen erscheinen mit ihren Bögen.
   const RX = 700;
-  if (sub >= 4) s += t(RX, 66, 'Breite', 'e36 e3') + t(RX, 114, 'nördlich oder südlich', 'e30') + t(RX, 154, 'vom Äquator', 'e30') + t(RX, 194, '0° bis 90°', 'e30');
-  if (sub >= 3) s += t(RX, 272, 'Länge', 'e36 e1') + t(RX, 320, 'östlich oder westlich', 'e30') + t(RX, 360, 'vom Nullmeridian', 'e30') + t(RX, 400, '0° bis 180°', 'e30');
-  if (sub >= 5) s += t(RX, 476, 'Salzkotten', 'e36 er') + t(RX, 524, '<tspan class="e3">51,66° N</tspan>, <tspan class="e1">8,60° O</tspan>', 'e36') + t(RX, 568, 'erst Breite, dann Länge', 'e30');
+  if (sub >= 5) s += t(RX, 66, 'Breite', 'e36 e3') + t(RX, 114, 'nördlich oder südlich', 'e30') + t(RX, 154, 'vom Äquator', 'e30') + t(RX, 194, '0° bis 90°', 'e30');
+  if (sub >= 4) s += t(RX, 272, 'Länge', 'e36 e1') + t(RX, 320, 'östlich oder westlich', 'e30') + t(RX, 360, 'vom Nullmeridian', 'e30') + t(RX, 400, '0° bis 180°', 'e30');
+  if (sub >= 6) s += t(RX, 476, 'Salzkotten', 'e36 er') + t(RX, 524, '<tspan class="e3">51,66° N</tspan>, <tspan class="e1">8,60° O</tspan>', 'e36') + t(RX, 568, 'erst Breite, dann Länge', 'e30');
   return s;
 }
 // Nach jedem Schritt: Steht die Kugel noch nicht am Ziel, dreht oder kippt sie dorthin. Zurück läuft denselben Weg rückwärts.
@@ -480,7 +482,7 @@ function globusNach() {
   requestAnimationFrame(bild);
 }
 const GT = ['Wo liegt Salzkotten auf der Erdkugel?', 'Der Äquator teilt die Erde in eine Nordhälfte und eine Südhälfte.',
-  'Der Nullmeridian läuft durch Greenwich. Wir schauen genau auf die Kreuzung.',
+  'Der Nullmeridian läuft durch Greenwich. Wir schauen genau auf die Kreuzung.', 'Dort ist nur Meer. Das nächste Land ist eine kleine Insel vor Ghana.',
   'Wir drehen die Erdkugel um 8,60°. Das ist die Länge von Salzkotten.', 'Wir kippen die Erdkugel um 51,66°. Das ist die Breite von Salzkotten.',
   'Jeder Ort auf der Erde hat zwei Koordinaten: Breite und Länge.'];
 
@@ -550,7 +552,7 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
-  { t: 'Breite und Länge auf der Erdkugel', vb: '0 0 1110 600', rv: 5, enter: () => { gNeu = true; }, after: globusNach, fig: globus, txt: () => GT[sub] },
+  { t: 'Breite und Länge auf der Erdkugel', vb: '0 0 1110 600', rv: 6, enter: () => { gNeu = true; }, after: globusNach, fig: globus, txt: () => GT[sub] },
   { t: 'Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
   { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
