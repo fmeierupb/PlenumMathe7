@@ -588,8 +588,9 @@ const STEPS = [
     txt: () => done() ? 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.' : 'Welche Geraden sind zueinander parallel, welche senkrecht?',
     eq: () => join([vis('par') && GP, vis('perp') && GS, vis('cut') && GC]),
     each: m => m({ txt: 'Parallel heißt: überall gleicher Abstand. j und k kommen sich immer näher und schneiden sich. Sie sind nicht parallel.', eq: join([GP, GS, GC]) }) },
-  // Ab der y-Achse zeigt der rechte Winkel am Ursprung: Die Achsen stehen senkrecht aufeinander.
-  { t: 'Das Koordinatensystem', rv: 5, fig: () => gitter() + achsen(sub) + (sub >= 3 ? rmark(O, 0, 34) : ''),
+  // Nur im Schritt mit der y-Achse zeigt der rechte Winkel am Ursprung: Die Achsen stehen senkrecht aufeinander.
+  // Danach ist er wieder weg, damit niemand meint, man müsse ihn im Koordinatensystem einzeichnen.
+  { t: 'Das Koordinatensystem', rv: 5, fig: () => gitter() + achsen(sub) + (sub === 3 ? rmark(O, 0, 34) : ''),
     txt: () => sub ? AXT[sub - 1] : 'Karopapier besteht aus parallelen und senkrechten Linien. Darauf zeichnen wir zwei Achsen.' },
   { t: 'Einen Punkt eintragen', rv: 3, fig: () => gitter() + achsen() + eintragen(4, 3, 'P', sub),
     txt: () => sub >= 3 ? 'Erst x nach rechts, dann y nach oben.' : `Wo liegt der Punkt ${kpT('P', 4, 3)}?`,
