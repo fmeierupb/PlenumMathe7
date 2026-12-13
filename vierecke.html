@@ -331,17 +331,19 @@ function karo() {
   for (let y = 10; y <= 410; y += 50) s += seg(P(0, y), P(800, y), 'karo');
   return s;
 }
-// Schritte 1 bis 4: die vier Seiten der Reihe nach. Der Punkt ist die Ameise.
+// Schritte 1 bis 4: die vier Seiten der Reihe nach. Der Punkt ist die Ameise. Schritt 7: Formel mit a und b.
 function umfangFig(k) {
   let s = karo() + poly(RE, 'vf') + poly(RE, 'ln');
   for (let i = 0; i < Math.min(k, 4); i++) s += seg(RE[i], RE[(i + 1) % 4], i % 2 ? 'g2' : 'g1');
   const lab = [P(400, 392), P(708, 210), P(400, 30), P(92, 210)];
-  lab.forEach((p, i) => { if (i < 2 || k > i) s += text(p, i % 2 ? '3 cm' : '5 cm', k > i ? (i % 2 ? 'tx f2' : 'tx f1') : 'tx'); });
+  // Schritt 7: Die Seiten bekommen ihre Buchstaben, gegenüberliegende Seiten denselben.
+  if (k >= 7) s += text(lab[0], 'a = 5 cm', 'tx f1') + text(lab[2], 'a = 5 cm', 'tx f1') + textA(P(668, 210), 'b = 3 cm', 'tx f2', 'start') + textA(P(132, 210), 'b = 3 cm', 'tx f2', 'end');
+  else lab.forEach((p, i) => { if (i < 2 || k > i) s += text(p, i % 2 ? '3 cm' : '5 cm', k > i ? (i % 2 ? 'tx f2' : 'tx f1') : 'tx'); });
   if (k <= 4) s += dot(RE[k % 4], 11);
   return s;
 }
 const UT = [kf('c1', '5 cm'), kf('c2', '3 cm'), kf('c1', '5 cm'), kf('c2', '3 cm')];
-const UTX = ['Eine Ameise läuft einmal außen um das Rechteck. Wie weit läuft sie?', '', '', '', '', 'Der Umfang u ist die Länge aller Seiten zusammen.', 'Kürzer: zweimal die Länge und zweimal die Breite.'];
+const UTX = ['Eine Ameise läuft einmal außen um das Rechteck. Wie weit läuft sie?', '', '', '', '', 'Der Umfang u ist die Länge aller Seiten zusammen.', 'Kürzer: zweimal die Länge und zweimal die Breite.', 'Die Länge heißt a, die Breite b. So gilt die Formel für jedes Rechteck.'];
 // Schritte: 1 ein Quadrat mit 1 cm², 2 eine Reihe, 3 alle Reihen, 4 Rechnung, 5 Ergebnis
 function flaecheFig(k) {
   let s = karo() + poly(RE, 'vf');
@@ -358,8 +360,10 @@ const FTX = ['Wie viele Quadrate mit 1 cm Seitenlänge passen in das Rechteck?',
 // ---------- Einheiten umrechnen ----------
 // Gebogener Pfeil von p nach q mit Spitze. h: Bogenhöhe, positiv nach oben.
 function bogen(p, q, h, cl, fl) {
-  const m = P((p.x + q.x) / 2, (p.y + q.y) / 2 - h), w = dirOf(m, q), a = pol(16, w + 150, q), b = pol(16, w - 150, q);
-  return `<path class="${cl}" d="M${f(p.x)} ${f(p.y)}Q${f(m.x)} ${f(m.y)} ${f(q.x)} ${f(q.y)}"/>` + poly([q, a, b], fl);
+  const m = P((p.x + q.x) / 2, (p.y + q.y) / 2 - h), w = dirOf(m, q), a = pol(19, w + 152, q), b = pol(19, w - 152, q);
+  // Die Linie endet in der Pfeilspitze. Sonst ragt ihr rundes Ende über die Spitze hinaus.
+  const e = pol(11, w + 180, q);
+  return `<path class="${cl}" d="M${f(p.x)} ${f(p.y)}Q${f(m.x)} ${f(m.y)} ${f(e.x)} ${f(e.y)}"/>` + poly([q, a, b], fl);
 }
 // Kette von Einheiten, von groß nach klein. Oben malnehmen (blau), unten teilen (gelb).
 function kette(E, X, Z, bw, d) {
@@ -376,17 +380,18 @@ function kette(E, X, Z, bw, d) {
 const beispiel = (x, [von, erg, ein, op, cl], auf) => text(P(x, 400), `${von} = <tspan class="${auf ? cl : ''}">${auf ? erg : '?'}</tspan> ${ein}`, 't30')
   + (auf ? text(P(x, 452), op, 'b28 ' + cl) : '');
 const LE = ['km', 'm', 'dm', 'cm', 'mm'], LX = [110, 320, 530, 740, 950], LZ = ['1000', '10', '10', '10'];
-const LB = [['60 cm', '6', 'dm', ': 10', 'f2'], ['250 mm', '25', 'cm', ': 10', 'f2'], ['4500 m', '4,5', 'km', ': 1000', 'f2']], LBX = [190, 530, 870];
+const LB = [['60 cm', '6', 'dm', '60 : 10 = 6', 'f2'], ['250 mm', '25', 'cm', '250 : 10 = 25', 'f2'], ['4500 m', '4,5', 'km', '4500 : 1000 = 4,5', 'f2']], LBX = [190, 530, 870];
 const laengenFig = () => kette(LE, LX, LZ, 130, 30) + LB.map((b, i) => beispiel(LBX[i], b, vis('b' + i))).join('');
 const laengenHit = p => p.y < 140 ? 'mal' : p.y > 240 && p.y < 335 ? 'durch' : p.y > 360 ? 'b' + (p.x < 360 ? 0 : p.x < 700 ? 1 : 2) : null;
 
 // Ein Quadrat mit 1 cm Seitenlänge, stark vergrößert: 10 mal 10 Quadrate mit je 1 mm².
 const QX = 70, QY = 60, QS = 300;
 const FE = ['m²', 'dm²', 'cm²', 'mm²'], FX = [495, 660, 825, 990], FZ = ['100', '100', '100'];
-const FB = [['3 cm²', '300', 'mm²', '· 100', 'f1'], ['500 cm²', '5', 'dm²', ': 100', 'f2'], ['2 m²', '20 000', 'cm²', '· 100 · 100', 'f1']], FBY = [366, 411, 456];
-// Die Beispiele stehen untereinander: links die Gleichung, rechts daneben die Rechnung.
-const fbeispiel = (y, [von, erg, ein, op, cl], auf) => textA(P(440, y), `${von} = <tspan class="${auf ? cl : ''}">${auf ? erg : '?'}</tspan> ${ein}`, 't30', 'start')
-  + (auf ? textA(P(770, y), op, 'b28 ' + cl, 'start') : '');
+const FB = [['3 cm²', '300', 'mm²', '3 · 100 = 300', 'f1'], ['500 cm²', '5', 'dm²', '500 : 100 = 5', 'f2'], ['2 m²', '20 000', 'cm²', '2 · 100 · 100 = 20 000', 'f1']], FBY = [366, 411, 456];
+// Die Beispiele stehen untereinander: links die Gleichung, rechts daneben die Rechnung als eigene Gleichung.
+// Ein bloßes „· 100“ hinter der Gleichung läse sich wie 300 mm² · 100 und wäre falsch.
+const fbeispiel = (y, [von, erg, ein, op, cl], auf) => textA(P(430, y), `${von} = <tspan class="${auf ? cl : ''}">${auf ? erg : '?'}</tspan> ${ein}`, 't30', 'start')
+  + (auf ? textA(P(735, y), op, 'b28 ' + cl, 'start') : '');
 function flaechenFig() {
   let s = `<rect class="vf" x="${QX}" y="${QY}" width="${QS}" height="${QS}"/>`;
   if (vis('gitter')) {
@@ -415,7 +420,7 @@ const STEPS = [
     txt: 'Welche Eigenschaften haben die Vierecke?' },
   { t: 'Der Umfang', vb: '0 0 800 420', rv: 6, fig: () => umfangFig(sub),
     txt: () => UTX[sub] || UTX[0],
-    eq: () => zeilen([sub >= 1 && 'u = ' + UT.slice(0, Math.min(sub, 4)).join(' + '), sub >= 5 && 'u = 16 cm', sub >= 6 && `u = 2 · ${UT[0]} + 2 · ${UT[1]} = 16 cm`]) },
+    eq: () => zeilen([sub >= 1 && 'u = ' + UT.slice(0, Math.min(sub, 4)).join(' + '), sub >= 5 && 'u = 16 cm', sub >= 6 && `u = 2 · ${UT[0]} + 2 · ${UT[1]} = 16 cm`, sub >= 7 && `u = 2 · ${kf('c1', 'a')} + 2 · ${kf('c2', 'b')}`]) },
   { t: 'Der Flächeninhalt', vb: '0 0 800 420', rv: 5, fig: () => flaecheFig(sub),
     txt: () => FTX[sub],
     eq: () => zeilen([sub >= 4 && `A = ${kf('c1', '5 cm')} · ${kf('c2', '3 cm')}`, sub >= 5 && 'A = 15 cm²']) },
