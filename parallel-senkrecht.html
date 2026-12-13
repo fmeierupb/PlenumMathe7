@@ -287,7 +287,7 @@ function pfeil(p, q, cl, fl) {
 // Kästchengitter in halben Einheiten, wie Karopapier
 function gitter() {
   let s = '';
-  for (let i = 0; i <= XM * 2 + 1; i++) s += seg(K(i / 2, -0.5), K(i / 2, YM + 0.5), 'gr');
+  for (let i = -1; i <= XM * 2 + 1; i++) s += seg(K(i / 2, -0.5), K(i / 2, YM + 0.5), 'gr');
   for (let j = -1; j <= YM * 2 + 1; j++) s += seg(K(-0.5, j / 2), K(XM + 0.5, j / 2), 'gr');
   return s;
 }
