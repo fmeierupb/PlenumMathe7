@@ -573,6 +573,15 @@ function merk() {
   // P(x | y) und darunter das Beispiel P(4 | 3), beide als feste Zeichnung wie auf den Folien.
   const sk = 62 / GLY.upm, kf = (x, y, m) => `<g transform="translate(56 ${(m + GLY.cap * sk / 2).toFixed(1)}) scale(${sk.toFixed(5)})" style="fill:var(--fg)">${kfInner('P', x, y, 700, '', true).s}</g>`;
   s += kf('x', 'y', 494) + kf(4, 3, 562);
+  // Kleines Koordinatensystem als Erinnerung, rechts neben der Zeile zu senkrecht: der Punkt P(4 | 3) mit seinen beiden Wegen.
+  const KO = P(836, 410), KU = 44, Q = (x, y) => P(KO.x + x * KU, KO.y - y * KU);
+  const zahl = (p, v, c = 'fg') => `<text x="${f(p.x)}" y="${f(p.y)}" dy=".35em" text-anchor="middle" style="fill:var(--${c});font:600 31px system-ui,sans-serif">${v}</text>`;
+  for (let i = 0; i <= 4; i++) s += seg(Q(i, 0), Q(i, 3.5), 'gr');
+  for (let j = 0; j <= 3; j++) s += seg(Q(0, j), Q(4.3, j), 'gr');
+  s += pfeil(Q(-0.2, 0), Q(4.55, 0), 'ax', 'axf') + pfeil(Q(0, -0.2), Q(0, 3.85), 'ax', 'axf') + zahl(P(Q(4.55, 0).x - 8, KO.y - 24), 'x') + zahl(P(KO.x + 22, Q(0, 3.85).y + 8), 'y');
+  for (let i = 1; i <= 4; i++) s += seg(Q(i, 0.12), Q(i, -0.12), 'ax') + zahl(P(Q(i, 0).x, KO.y + 26), i);
+  for (let j = 1; j <= 3; j++) s += seg(Q(0.12, j), Q(-0.12, j), 'ax') + zahl(P(KO.x - 20, Q(0, j).y), j);
+  s += pfeil(KO, Q(4, 0), 'px', 'pxf') + pfeil(Q(4, 0), Q(4, 3), 'py', 'pyf') + dot(Q(4, 3), 8) + zahl(P(Q(4, 3).x - 24, Q(4, 3).y - 20), 'P');
   return s + z(528, '', `erst ${b('c1', 'x')} nach rechts,`, `dann ${b('c3', 'y')} nach oben`, 600);
 }
 
