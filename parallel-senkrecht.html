@@ -426,8 +426,10 @@ function globusHit(p) {
   if (p.x > 660) return p.y < 232 ? 'breite' : p.y < 436 ? 'laenge' : 'koord';
   const nah = k => Math.min(...GLO[k].map(q => Math.hypot(p.x - q[0], p.y - q[1])));
   if (dist(p, P(...GLO.pts.ort)) < 36) return 'koord';
-  // Breite und Nullmeridian liegen dicht beieinander: rechts vom Nullmeridian zählt der Bogen der Breite.
-  const d = [['laenge', nah('hitLa')], ['breite', nah('hitBr')], ['nul', nah('hitNul')], ['aeq', nah('hitAeq')]].sort((a, b) => a[1] - b[1])[0];
+  // Der kurze Bogen der Länge liegt auf dem Äquator, der Bogen der Breite dicht am Nullmeridian: die Bögen gehen vor.
+  if (nah('hitLa') < 24) return 'laenge';
+  if (nah('hitBr') < 22) return 'breite';
+  const d = [['nul', nah('hitNul')], ['aeq', nah('hitAeq')]].sort((a, b) => a[1] - b[1])[0];
   return d[1] < 30 ? d[0] : null;
 }
 
