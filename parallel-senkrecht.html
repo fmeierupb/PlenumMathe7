@@ -562,27 +562,37 @@ const ORT = ['Wo liegt unsere Schule auf der Erde?', `${kg('c1', 'Länge')} nach
   `Länge ${kg('c1', '8,6024°')} &nbsp;&nbsp; Breite ${kg('c3', '51,6605°')}`, 'Auf der Erde: erst Breite (y), dann Länge (x)'];
 
 // ---------- Merkkasten ----------
+// Der Kasten ist 1640 breit und so hoch, wie die Folie es hergibt. Links die drei Zeilen, rechts ein Koordinatensystem als Erinnerung.
+const merkH = () => { const g = $('fig').getBoundingClientRect(); return g.width > 0 ? clamp(Math.round(1640 * g.height / g.width), 650, 1040) : 650; };
 function merk() {
+  const H = merkH(), R = H - 24;
   // Grundlinie per dy statt dominant-baseline: manche Browser vererben dominant-baseline nicht an tspan, dann rutschen farbige Zahlen nach unten.
   const t = (x, y, s, fs, w = 600) => `<text x="${x}" y="${y}" dy=".35em" style="fill:var(--fg);font:${w} ${fs}px system-ui,sans-serif">${s}</text>`;
   const b = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
-  // Nach den Formeln stehen Spiegelstriche untereinander, danach die Beschriftung in zwei Zeilen.
+  const kf = (x, y, px, m, fs = 62) => { const sk = fs / GLY.upm; return `<g transform="translate(${px} ${(m + GLY.cap * sk / 2).toFixed(1)}) scale(${sk.toFixed(5)})" style="fill:var(--fg)">${kfInner('P', x, y, 700, '', true).s}</g>`; };
+  const zahl = (p, v, fs = 40) => `<text x="${f(p.x)}" y="${f(p.y)}" dy=".35em" text-anchor="middle" style="fill:var(--fg);font:600 ${fs}px system-ui,sans-serif">${v}</text>`;
+  const trenn = (p, q) => `<line x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(q.x)}" y2="${f(q.y)}" style="stroke:var(--c3);stroke-width:2.5;opacity:.55"/>`;
+  // Koordinatensystem: Karopapier, Achsen bis 5 und 4, der Punkt P(4 | 3) mit seinen beiden Wegen.
+  const koord = (KO, KU, name) => {
+    const Q = (x, y) => P(KO.x + x * KU, KO.y - y * KU); let k = '';
+    for (let i = -1; i <= 11; i++) k += seg(Q(i / 2, -0.5), Q(i / 2, 4.5), 'gr');
+    for (let j = -1; j <= 9; j++) k += seg(Q(-0.5, j / 2), Q(5.5, j / 2), 'gr');
+    k += pfeil(Q(-0.3, 0), Q(5.5, 0), 'ax', 'axf') + pfeil(Q(0, -0.3), Q(0, 4.5), 'ax', 'axf') + zahl(P(Q(5.5, 0).x - 12, KO.y - 32), 'x') + zahl(P(KO.x + 30, Q(0, 4.5).y + 14), 'y');
+    for (let i = 1; i <= 5; i++) k += seg(Q(i, 0.12), Q(i, -0.12), 'ax') + zahl(P(Q(i, 0).x, KO.y + 36), i);
+    for (let j = 1; j <= 4; j++) k += seg(Q(0.12, j), Q(-0.12, j), 'ax') + zahl(P(KO.x - 28, Q(0, j).y), j);
+    return k + pfeil(KO, Q(4, 0), 'px', 'pxf') + pfeil(Q(4, 0), Q(4, 3), 'py', 'pyf') + dot(Q(4, 3), 11) + name(Q(4, 3));
+  };
+  let s = `<rect class="merkbox" x="14" y="12" width="1612" height="${R}" rx="16"/>`;
+  // Drei Zeilen mit Trennlinien, jede Zeile hat rechts ihr eigenes Bild.
+  const y1 = 12 + R * 0.24, y2 = 12 + R * 0.48, c1 = Math.round(12 + R * 0.12), c2 = Math.round(12 + R * 0.36), c3 = Math.round(12 + R * 0.74);
   const z = (y, fo, b1, b2, w1 = 700) => t(56, y - 34, fo, 62, 700) + t(338, y - 34, '–', 52) + t(398, y - 34, b1, 52, w1) + t(398, y + 34, b2, 52);
-  let s = `<rect class="merkbox" x="14" y="12" width="1032" height="626" rx="16"/>`;
-  s += z(122, 'f ∥ g', 'parallel', 'überall gleicher Abstand') + z(325, 'h ⊥ f', 'senkrecht', 'rechter Winkel');
-  // P(x | y) und darunter das Beispiel P(4 | 3), beide als feste Zeichnung wie auf den Folien.
-  const sk = 62 / GLY.upm, kf = (x, y, m) => `<g transform="translate(56 ${(m + GLY.cap * sk / 2).toFixed(1)}) scale(${sk.toFixed(5)})" style="fill:var(--fg)">${kfInner('P', x, y, 700, '', true).s}</g>`;
-  s += kf('x', 'y', 494) + kf(4, 3, 562);
-  // Kleines Koordinatensystem als Erinnerung, rechts neben der Zeile zu senkrecht: der Punkt P(4 | 3) mit seinen beiden Wegen.
-  const KO = P(836, 410), KU = 44, Q = (x, y) => P(KO.x + x * KU, KO.y - y * KU);
-  const zahl = (p, v, c = 'fg') => `<text x="${f(p.x)}" y="${f(p.y)}" dy=".35em" text-anchor="middle" style="fill:var(--${c});font:600 31px system-ui,sans-serif">${v}</text>`;
-  for (let i = 0; i <= 4; i++) s += seg(Q(i, 0), Q(i, 3.5), 'gr');
-  for (let j = 0; j <= 3; j++) s += seg(Q(0, j), Q(4.3, j), 'gr');
-  s += pfeil(Q(-0.2, 0), Q(4.55, 0), 'ax', 'axf') + pfeil(Q(0, -0.2), Q(0, 3.85), 'ax', 'axf') + zahl(P(Q(4.55, 0).x - 8, KO.y - 24), 'x') + zahl(P(KO.x + 22, Q(0, 3.85).y + 8), 'y');
-  for (let i = 1; i <= 4; i++) s += seg(Q(i, 0.12), Q(i, -0.12), 'ax') + zahl(P(Q(i, 0).x, KO.y + 26), i);
-  for (let j = 1; j <= 3; j++) s += seg(Q(0.12, j), Q(-0.12, j), 'ax') + zahl(P(KO.x - 20, Q(0, j).y), j);
-  s += pfeil(KO, Q(4, 0), 'px', 'pxf') + pfeil(Q(4, 0), Q(4, 3), 'py', 'pyf') + dot(Q(4, 3), 8) + zahl(P(Q(4, 3).x - 24, Q(4, 3).y - 20), 'P');
-  return s + z(528, '', `erst ${b('c1', 'x')} nach rechts,`, `dann ${b('c3', 'y')} nach oben`, 600);
+  s += z(c1, 'f ∥ g', 'parallel', 'überall gleicher Abstand') + z(c2, 'h ⊥ f', 'senkrecht', 'rechter Winkel');
+  s += kf('x', 'y', 56, c3 - 34) + kf(4, 3, 56, c3 + 34) + z(c3, '', `erst ${b('c1', 'x')} nach rechts,`, `dann ${b('c3', 'y')} nach oben`, 600);
+  s += trenn(P(14, y1), P(1626, y1)) + trenn(P(14, y2), P(1626, y2));
+  s += seg(P(1110, c1 - 32), P(1530, c1 - 32)) + seg(P(1110, c1 + 32), P(1530, c1 + 32)) + zahl(P(1568, c1 - 32), 'f', 42) + zahl(P(1568, c1 + 32), 'g', 42);
+  s += seg(P(1110, c2 + 36), P(1530, c2 + 36)) + seg(P(1320, c2 - 62), P(1320, c2 + 66)) + rmark(P(1320, c2 + 36), 0, 22) + zahl(P(1568, c2 + 36), 'f', 42) + zahl(P(1282, c2 - 44), 'h', 42);
+  const KU = clamp(R * 0.52 / 5.9, 60, 96), KO = P(1596 - 5.5 * KU, c3 + 2 * KU - 8);
+  return s + koord(KO, KU, q => zahl(P(q.x + 32, q.y - 30), 'P'));
 }
 
 const AXT = ['Die x-Achse geht nach rechts.', 'Auf ihr stehen die Zahlen in gleichen Abständen. Eine Einheit sind 1 cm, also zwei Kästchen.', 'Die y-Achse geht nach oben. Sie steht senkrecht auf der x-Achse.', 'Auf ihr stehen die Zahlen genauso.', 'Wo sich die Achsen schneiden, ist der Ursprung O. Dort beginnen beide Achsen bei 0.'];
@@ -611,7 +621,7 @@ const STEPS = [
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
   // Der Pflichtteil endet mit dem Merkkasten. Erdkugel und Karte sind der Ausblick dahinter, wenn Zeit bleibt.
-  { t: 'Das merken wir uns', vb: '0 0 1060 650', weiter: 'Ausblick ›', fig: merk },
+  { t: 'Das merken wir uns', vb: () => `0 0 1640 ${merkH()}`, ohneEq: true, weiter: 'Ausblick ›', fig: merk },
   { t: 'Ausblick: Breite und Länge', vb: '0 0 1110 660', rv: 5, ohneEq: true, info: globusKoord, enter: () => { gNeu = true; }, after: globusNach, ueberall: true, down: globusAn, drag: globusZug, up: globusAb, fig: globus, txt: () => GT[sub] },
   { t: 'Ausblick: Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] }
 ];
