@@ -597,9 +597,10 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
+  // Der Pflichtteil endet mit dem Merkkasten. Erdkugel und Karte sind der Ausblick dahinter, wenn Zeit bleibt.
+  { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk },
   { t: 'Breite und Länge auf der Erdkugel', vb: '0 0 1110 660', rv: 5, ohneEq: true, info: globusKoord, enter: () => { gNeu = true; }, after: globusNach, ueberall: true, down: globusAn, drag: globusZug, up: globusAb, fig: globus, txt: () => GT[sub] },
-  { t: 'Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
-  { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
+  { t: 'Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] }
 ];
 
 // ---------- Ablauf ----------
