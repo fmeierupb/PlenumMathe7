@@ -141,6 +141,8 @@ svg .lap{fill:var(--mut);opacity:.25}
 svg .scr{fill:var(--c1);opacity:.12}
 svg .geo{fill:var(--c1);opacity:.07;stroke:none}
 svg .geoL{stroke:var(--c1);stroke-width:2;fill:none;opacity:.7}
+svg .lupebg{fill:var(--bg)}
+svg .luperand{fill:none;stroke:var(--fg);stroke-width:4}
 svg .tick{stroke:var(--c1);stroke-width:1.6;opacity:.8}
 svg .tk{fill:var(--c1);font:600 18px system-ui,sans-serif;opacity:.9}
 svg .tki{fill:var(--mut);font:600 16px system-ui,sans-serif}
@@ -353,18 +355,27 @@ const GU = 47, GV = P(400, 385), GVB = '0 0 800 430';
 
 // ---------- Winkel messen ----------
 // Erster Schenkel zeigt nach links, damit man die innere Skala braucht. Der zweite Schenkel ist zu kurz und wird verlängert.
-// Schritte: 1 Geodreieck anlegen, 2 Schenkel verlängern, 3 zwei Zahlen, 4 die richtige Zahl
+// Schritte: 1 Geodreieck anlegen, 2 Schenkel verlängern, 3 zwei Zahlen, 4 die richtige Zahl, 5 Lupe auf die Einerstriche
 const MA = 50, MW = 180 - MA;
 function messFig(k) {
   let s = '';
   if (k >= 1) s += geoTri(GV, GU, k >= 3 ? { at: MW, good: k >= 4 ? 'in' : undefined } : {});
   s += wedge(GV, MW, 180, 56, 'c1', k ? '' : 'α', 'tx f1') + arc(GV, MW, 180, 56) + ray(GV, 180, 330) + ray(GV, MW, 120);
   if (k >= 2) s += seg(pol(120, MW, GV), pol(315, MW, GV), 'da');
-  return s + dot(GV, 7);
+  s += dot(GV, 7);
+  return k >= 5 ? s + lupe(s) : s;
+}
+// Lupe auf die Skala zwischen zwei Zahlen: dieselbe Zeichnung, vergrößert und rund ausgeschnitten.
+const LM = P(70, 122), LR = 118, LZ = 2;
+function lupe(inhalt) {
+  const q = pol((GRo - 0.66) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM);
+  return seg(r, pol(GRo * GU + 4, MW - 5, GV), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
+    + `<g clip-path="url(#lupe)"><g transform="translate(${f(LM.x - LZ * q.x)} ${f(LM.y - LZ * q.y)}) scale(${LZ})">${inhalt}</g></g><circle class="luperand" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`;
 }
 const MT = ['Wie groß ist der Winkel α?', 'Leg das Geodreieck an: Nullpunkt auf den Scheitelpunkt, Zeichenkante auf einen Schenkel.',
   'Ist der andere Schenkel zu kurz, verlängere ihn.', 'An der Skala stehen zwei Zahlen. Welche stimmt?',
-  'Lies auf der Skala ab, die an deinem ersten Schenkel bei 0° beginnt.'];
+  'Lies auf der Skala ab, die an deinem ersten Schenkel bei 0° beginnt.',
+  'Jeder Strich ist 1°. Der längere Strich zwischen zwei Zahlen ist die 5.'];
 
 // ---------- Winkel Schritt für Schritt zeichnen ----------
 // Aus Plenum 8. d0: Richtung des ersten Schenkels (0 nach rechts, 180 nach links). Das Geodreieck liegt immer mit 0 nach rechts.
@@ -417,13 +428,13 @@ const STEPS = [
     eq: () => done() ? `${kg('c1', 'α')} = ${kz('c1', lw)}` : '' },
   { t: 'Winkelarten', vb: '0 40 800 365', seq: 1, parts: ['k0', 'k1', 'k2', 'k3'], hit: kindsHit, fig: kindsFig,
     txt: () => done() ? 'Die Grenzen sind 90° und 180°.' : 'Wie heißen diese Winkelarten?' },
-  { t: 'Winkel messen', vb: GVB, rv: 4, fig: () => messFig(sub), txt: () => MT[sub],
+  { t: 'Winkel messen', vb: '-50 0 900 430', rv: 5, fig: () => messFig(sub), txt: () => MT[sub],
     eq: () => sub >= 4 ? `${kg('c1', 'α')} = ${kz('c1', MA)}, denn der Winkel ist spitz.` : '' },
-  zeichnen('Spitzen Winkel zeichnen', 40, 0),
-  zeichnen('Stumpfen Winkel zeichnen', 130, 180),
   { t: 'Welche Skala?', seq: 1, parts: KK, hit: checkHit, fig: checkFig,
     txt: () => done() ? 'Ein spitzer Winkel muss spitz aussehen, ein stumpfer stumpf. Sonst war es die falsche Skala.' : 'Zu jeder Aufgabe gibt es zwei Zeichnungen. Welche stimmt?',
     eq: () => join([vis('b') && `180° − ${kz('c1', 40)} = ${kz('c1', 140)}`, vis('c') && `180° − ${kz('c1', 130)} = ${kz('c1', 50)}`]) },
+  zeichnen('Spitzen Winkel zeichnen', 40, 0),
+  zeichnen('Stumpfen Winkel zeichnen', 130, 180),
   { t: 'Das merken wir uns', vb: MVB, fig: merk }
 ];
 

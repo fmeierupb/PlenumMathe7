@@ -383,7 +383,10 @@ const laengenHit = p => p.y < 140 ? 'mal' : p.y > 240 && p.y < 335 ? 'durch' : p
 // Ein Quadrat mit 1 cm Seitenlänge, stark vergrößert: 10 mal 10 Quadrate mit je 1 mm².
 const QX = 70, QY = 60, QS = 300;
 const FE = ['m²', 'dm²', 'cm²', 'mm²'], FX = [495, 660, 825, 990], FZ = ['100', '100', '100'];
-const FB = [['3 cm²', '300', 'mm²', '· 100', 'f1'], ['500 cm²', '5', 'dm²', ': 100', 'f2']], FBX = [590, 885];
+const FB = [['3 cm²', '300', 'mm²', '· 100', 'f1'], ['500 cm²', '5', 'dm²', ': 100', 'f2'], ['2 m²', '20 000', 'cm²', '· 100 · 100', 'f1']], FBY = [366, 411, 456];
+// Die Beispiele stehen untereinander: links die Gleichung, rechts daneben die Rechnung.
+const fbeispiel = (y, [von, erg, ein, op, cl], auf) => textA(P(440, y), `${von} = <tspan class="${auf ? cl : ''}">${auf ? erg : '?'}</tspan> ${ein}`, 't30', 'start')
+  + (auf ? textA(P(770, y), op, 'b28 ' + cl, 'start') : '');
 function flaechenFig() {
   let s = `<rect class="vf" x="${QX}" y="${QY}" width="${QS}" height="${QS}"/>`;
   if (vis('gitter')) {
@@ -393,11 +396,11 @@ function flaechenFig() {
   s += `<rect class="ln" x="${QX}" y="${QY}" width="${QS}" height="${QS}"/>`;
   s += text(P(QX + QS / 2, QY + QS + 34), vis('seite') ? '1 cm = 10 mm' : '1 cm', 'tx') + text(P(QX + QS / 2, QY - 30), vis('seite') ? '10 mm' : '1 cm', 'tx');
   s += text(P(QX + QS / 2, 452), vis('gl') ? '1 cm² = 100 mm²' : '1 cm²', 't34');
-  return s + kette(FE, FX, FZ, 110, 25) + FB.map((b, i) => beispiel(FBX[i], b, vis('f' + i))).join('');
+  return s + kette(FE, FX, FZ, 110, 25) + FB.map((b, i) => fbeispiel(FBY[i], b, vis('f' + i))).join('');
 }
 function flaechenHit(p) {
   if (p.x < 420) return p.y > 420 ? 'gl' : p.x > QX && p.x < QX + QS && p.y > QY && p.y < QY + QS ? 'gitter' : 'seite';
-  return p.y < 140 ? 'mal' : p.y > 240 && p.y < 335 ? 'durch' : p.y > 360 ? (p.x < 740 ? 'f0' : 'f1') : null;
+  return p.y < 140 ? 'mal' : p.y > 240 && p.y < 335 ? 'durch' : p.y > 343 ? (p.y < 389 ? 'f0' : p.y < 434 ? 'f1' : 'f2') : null;
 }
 
 // ---------- Merkkasten ----------
@@ -413,12 +416,12 @@ const STEPS = [
   { t: 'Der Umfang', vb: '0 0 800 420', rv: 6, fig: () => umfangFig(sub),
     txt: () => UTX[sub] || UTX[0],
     eq: () => zeilen([sub >= 1 && 'u = ' + UT.slice(0, Math.min(sub, 4)).join(' + '), sub >= 5 && 'u = 16 cm', sub >= 6 && `u = 2 · ${UT[0]} + 2 · ${UT[1]} = 16 cm`]) },
-  { t: 'Längen umrechnen', vb: '0 40 1060 440', seq: 1, parts: ['mal', 'durch', 'b0', 'b1', 'b2'], hit: laengenHit, fig: laengenFig,
-    txt: () => vis('mal') && vis('durch') ? 'Zur kleineren Einheit wird malgenommen, zur größeren geteilt.' : 'Wie rechnet man Längen in eine andere Einheit um?' },
   { t: 'Der Flächeninhalt', vb: '0 0 800 420', rv: 5, fig: () => flaecheFig(sub),
     txt: () => FTX[sub],
     eq: () => zeilen([sub >= 4 && `A = ${kf('c1', '5 cm')} · ${kf('c2', '3 cm')}`, sub >= 5 && 'A = 15 cm²']) },
-  { t: 'Flächen umrechnen', vb: '0 10 1060 470', seq: 1, parts: ['seite', 'gitter', 'gl', 'mal', 'durch', 'f0', 'f1'], hit: flaechenHit, fig: flaechenFig,
+  { t: 'Längen umrechnen', vb: '0 40 1060 440', seq: 1, parts: ['mal', 'durch', 'b0', 'b1', 'b2'], hit: laengenHit, fig: laengenFig,
+    txt: () => vis('mal') && vis('durch') ? 'Zur kleineren Einheit wird malgenommen, zur größeren geteilt.' : 'Wie rechnet man Längen in eine andere Einheit um?' },
+  { t: 'Flächen umrechnen', vb: '0 10 1060 470', seq: 1, parts: ['seite', 'gitter', 'gl', 'mal', 'durch', 'f0', 'f1', 'f2'], hit: flaechenHit, fig: flaechenFig,
     txt: () => vis('gl') ? 'In 1 cm² passen 10 · 10 = 100 mm². Bei Flächen ist die Umrechnungszahl 100.' : 'Ein Quadrat mit 1 cm Seitenlänge. Wie viele mm² passen hinein?' },
   { t: 'Das merken wir uns', vb: MVB, fig: merk }
 ];

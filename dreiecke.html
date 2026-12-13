@@ -316,6 +316,70 @@ function beschHit(p) {
   return d < 75 ? 'ecken' : ds < 50 ? 'seiten' : null;
 }
 
+// ---------- Fehler finden ----------
+// Die Seiten a und b sind vertauscht, ebenso die Winkel β und γ. Die Eckpunkte stimmen.
+const FA = P(150, 400), FB = P(650, 400), FC = P(300, 90);
+// Punkt auf der Winkelhalbierenden bei v, im Abstand r
+const halb = (v, p, q, r) => { const lp = dist(v, p), lq = dist(v, q), x = (p.x - v.x) / lp + (q.x - v.x) / lq, y = (p.y - v.y) / lp + (q.y - v.y) / lq, l = Math.hypot(x, y); return P(v.x + x / l * r, v.y + y / l * r); };
+// Falsche Beschriftung: rot und durchgestrichen
+const falsch = (p, t) => text(p, t, 'tx tr') + `<line x1="${f(p.x - 17)}" y1="${f(p.y + 15)}" x2="${f(p.x + 17)}" y2="${f(p.y - 15)}" style="stroke:#d81e1e;stroke-width:4;stroke-linecap:round"/>`;
+function fehlerFig() {
+  const se = vis('seiten'), wi = vis('winkel'), pa = mitte(FB, FC), pb = mitte(FA, FC);
+  let s = inner(FA, FB, FC, 62, 'c1', 'α', 'tx f1');
+  s += wi ? inner(FB, FA, FC, 62, 'c2', 'β', 'tx f2') + inner(FC, FA, FB, 62, 'c3', 'γ', 'tx f3') + falsch(halb(FB, FA, FC, 152), 'γ') + falsch(halb(FC, FA, FB, 152), 'β')
+    : inner(FB, FA, FC, 62, 'c3', 'γ', 'tx f3') + inner(FC, FA, FB, 62, 'c2', 'β', 'tx f2');
+  s += poly([FA, FB, FC]);
+  s += text(weg(FA, mitte(FB, FC), 34), 'A') + text(weg(FB, mitte(FA, FC), 34), 'B') + text(weg(FC, mitte(FA, FB), 34), 'C') + text(weg(mitte(FA, FB), FC, 32), 'c');
+  return s + (se ? falsch(weg(pa, FA, 30), 'b') + text(weg(pa, FA, 76), 'a') + falsch(weg(pb, FB, 30), 'a') + text(weg(pb, FB, 76), 'b') : text(weg(pa, FA, 30), 'b') + text(weg(pb, FB, 30), 'a'));
+}
+// In die Ecke bei B oder C tippen: Winkel. Auf die Seite a oder b tippen: Seiten.
+function fehlerHit(p) {
+  if (imDreieck(p, FA, FB, FC) && Math.min(dist(p, FB), dist(p, FC)) < 170) return 'winkel';
+  return Math.min(dSeg(p, FB, FC), dSeg(p, FA, FC)) < 95 && !imDreieck(p, FA, FB, FC) ? 'seiten' : Math.min(dSeg(p, FB, FC), dSeg(p, FA, FC)) < 40 ? 'seiten' : null;
+}
+
+// ---------- Winkel im Dreieck messen ----------
+// Doppelt runde Winkelskala, Winkelzahlen 10 bis 170. u: Bildpunkte pro cm.
+// o.leer: ohne Zahlen, nur Striche. o.nur: nur die richtige Zahl hervorheben.
+// o.at: diese Zahl hervorheben. o.good: 'out' oder 'in' ist die richtige Skala, ohne o.good sind beide Zahlen neutral.
+const GRo = 5.5, GRi = 3.5;
+function geoTri(c, u, o = {}) {
+  const Q = (x, y) => P(c.x + x * u, c.y - y * u), A = (th, r) => pol(r * u, th, c);
+  let s = poly([Q(-8, 0), Q(8, 0), Q(0, 8)], 'geo') + poly([Q(-8, 0), Q(8, 0), Q(0, 8)], 'geoL');
+  s += arc(c, 0, 180, GRo * u, 'geoL') + arc(c, 0, 180, GRi * u, 'geoL');
+  for (let h = 1; h <= 3; h += 0.5) { const w = Math.sqrt(GRi * GRi - h * h) - 0.3; s += seg(Q(-w, h), Q(w, h), 'gh'); }
+  s += seg(Q(0, 0.85), Q(0, GRi), 'gh');
+  for (let i = -70; i <= 70; i++) s += seg(Q(i / 10, 0), Q(i / 10, i % 10 ? (i % 5 ? 0.14 : 0.24) : 0.34), 'tick');
+  // Die Zentimeterzahlen 4 und 5 fehlen, dort stehen die Winkelzahlen 10 und 170.
+  for (let i = -7; i <= 7; i++) if (!o.leer && (Math.abs(i) < 4 || Math.abs(i) > 5)) s += text(Q(i, 0.58), Math.abs(i), 'tkc');
+  for (let th = 1; th <= 179; th++) s += seg(A(th, GRo), A(th, GRo - (th % 10 ? (th % 5 ? 0.14 : 0.24) : 0.4)), 'tick');
+  for (let k = 10; k <= 170; k += 10) {
+    if (o.at === k || o.leer) continue;
+    s += text(A(k, GRo - 0.72), k, 'tk') + text(A(k, GRo - 1.38), 180 - k, 'tki');
+  }
+  if (o.at !== undefined) {
+    const k = o.at, gi = o.good === 'in', ne = !o.good;
+    if (!o.nur || !gi) s += text(A(k, GRo - 0.72), k, ne ? 'tkn' : gi ? 'tkr' : 'tkb');
+    if (!o.nur || gi) s += text(A(k, GRo - 1.6), 180 - k, ne ? 'tkn' : gi ? 'tkb' : 'tkr');
+  }
+  return s + circ(c, 5, 'geoL');
+}
+// α = 50°, β = 60°, γ = 70°. Bei 34 Bildpunkten pro cm sind die Seiten 7,5 cm, 6,1 cm und 6,9 cm lang.
+// Die Größen von β und γ bleiben offen, die Schüler sollen die Winkelsumme selbst entdecken.
+const WU = 34, WA = P(285, 402), WB = P(540, 402), WC = pol(255 * Math.sin(rad(60)) / Math.sin(rad(70)), 50, WA);
+function dmessFig(k) {
+  let s = inner(WA, WB, WC, 46, 'c1', 'α', 'tx f1', 78) + inner(WB, WA, WC, 46, 'c2', 'β', 'tx f2', 78) + inner(WC, WA, WB, 46, 'c3', 'γ', 'tx f3', 78);
+  // Die Zahl steht neben der Seite, damit sie die Linie nicht verdeckt. Der Punkt markiert die Stelle auf der Skala.
+  if (k === 1) s += geoTri(WA, WU, { leer: true }) + text(pol((GRo - 0.8) * WU, 59.5, WA), '50', 'tx f1') + dot(pol(GRo * WU, 50, WA), 7, 'mk');
+  if (k === 2) s += geoTri(WB, WU, { leer: true });
+  // Für γ liegt die Zeichenkante auf der Seite von C nach A, das Geodreieck ist gedreht.
+  if (k === 3) s += `<g transform="rotate(-230 ${f(WC.x)} ${f(WC.y)})">${geoTri(WC, WU, { leer: true })}</g>`;
+  return s + poly([WA, WB, WC]) + text(P(WA.x + 20, WA.y + 32), 'A') + text(P(WB.x + 6, WB.y + 32), 'B') + text(P(WC.x - 26, WC.y - 24), 'C');
+}
+const WT = ['Wie misst man die drei Winkel in einem Dreieck?', 'Nullpunkt auf A, Zeichenkante auf eine Seite. Die andere Seite zeigt α.',
+  'Für β wandert der Nullpunkt auf B. Achte auf die richtige Skala.', 'Für γ drehst du das Geodreieck oder dein Heft. Der Nullpunkt liegt auf C.',
+  'Zum Schluss addierst du die drei Winkelgrößen.'];
+
 // ---------- Dreiecksarten ----------
 // Dreieck aus Grundseite L und den Winkeln an A und B
 const dreieck = (x0, y0, L, al, be) => { const t = L * Math.sin(rad(be)) / Math.sin(rad(al + be)); return [P(x0, y0), P(x0 + L, y0), P(x0 + t * Math.cos(rad(al)), y0 - t * Math.sin(rad(al)))]; };
@@ -395,6 +459,12 @@ function namenHit(p) {
 
 // ---------- Merkkasten ----------
 function merk() {
+  const z = (y, fo, b1, b2) => mt(44, y, fo, 50, 700) + mt(262, y, '–', 42) + mt(314, y - 28, b1, 40, 700) + mt(314, y + 28, b2, 40);
+  return mbox() + z(118, 'A, B, C', 'Eckpunkte', 'gegen den Uhrzeigersinn') + z(325, 'a, b, c', 'Seiten', 'a liegt gegenüber von A')
+    + z(532, `${mfarbe('c1', 'α')}, ${mfarbe('c2', 'β')}, ${mfarbe('c3', 'γ')}`, 'Winkel', `${mfarbe('c1', 'α')} liegt bei A`);
+}
+// Merkkasten zum Ausblick
+function merkArten() {
   const h = (y, s) => mt(44, y, s, 36, 700);
   const z = (y, w, be) => mt(84, y, w, 38, 700) + mt(414, y, '–', 36) + mt(462, y, be, 38);
   return mbox() + h(64, 'Dreiecke nach den Winkeln') + z(134, 'spitzwinklig', 'alle Winkel kleiner als 90°') + z(204, 'rechtwinklig', 'ein Winkel genau 90°') + z(274, 'stumpfwinklig', 'ein Winkel größer als 90°')
@@ -405,13 +475,20 @@ const STEPS = [
   { t: 'Ein Dreieck beschriften', vb: '0 30 800 430', seq: 1, parts: ['ecken', 'seiten', 'winkel'], hit: beschHit, fig: beschFig,
     txt: 'Wie beschriftet man ein Dreieck?',
     eq: () => zl([vis('ecken') && ['A, B, C', 'Eckpunkte, gegen den Uhrzeigersinn'], vis('seiten') && ['a, b, c', 'Seiten, a liegt gegenüber von A'], vis('winkel') && [`${G(0)}, ${G(1)}, ${G(2)}`, 'Winkel, α liegt bei A']]) },
-  { t: 'Dreiecke nach ihren Winkeln', vb: '0 50 1060 450', seq: 1, parts: ['w0', 'w1', 'w2'], hit: winkelHit, fig: winkelFig,
+  { t: 'Finde die Fehler', vb: '0 30 800 430', seq: 1, parts: ['seiten', 'winkel'], hit: fehlerHit, fig: fehlerFig,
+    txt: () => done() ? 'Die Seiten a und b waren vertauscht, die Winkel β und γ auch.' : 'Dieses Dreieck ist falsch beschriftet. Wo stecken die Fehler?',
+    eq: () => zl([vis('seiten') && ['a', 'liegt gegenüber von A'], vis('winkel') && [G(1), 'liegt bei B']]) },
+  { t: 'Winkel im Dreieck messen', vb: '0 0 825 445', rv: 4, fig: () => dmessFig(sub), txt: () => WT[sub],
+    eq: () => zeilen([sub >= 1 && join([`${G(0)} = ${kz('c1', 50)}`, sub >= 2 && `${G(1)} = ?`, sub >= 3 && `${G(2)} = ?`]), sub >= 4 && `${G(0)} + ${G(1)} + ${G(2)} = ?`]) },
+  // Der Pflichtteil endet mit dem Merkkasten. Die Dreiecksarten sind der Ausblick dahinter, sie stehen nicht im Arbeitsplan.
+  { t: 'Das merken wir uns', vb: MVB, weiter: 'Ausblick ›', fig: merk },
+  { t: 'Ausblick: Dreiecke nach ihren Winkeln', vb: '0 50 1060 450', seq: 1, parts: ['w0', 'w1', 'w2'], hit: winkelHit, fig: winkelFig,
     txt: () => done() ? 'Nach den Winkeln gibt es drei Arten von Dreiecken.' : 'Vergleiche die Winkel. Was fällt auf?' },
-  { t: 'Dreiecke nach ihren Seiten', vb: '0 80 1060 450', seq: 1, parts: ['s0', 's1', 's2'], hit: seitenHit, fig: seitenFig,
+  { t: 'Ausblick: Dreiecke nach ihren Seiten', vb: '0 80 1060 450', seq: 1, parts: ['s0', 's1', 's2'], hit: seitenHit, fig: seitenFig,
     txt: () => done() ? 'Nach den Seiten gibt es drei Arten von Dreiecken.' : 'Vergleiche die Seitenlängen. Was fällt auf?' },
-  { t: 'Jedes Dreieck hat zwei Namen', vb: '0 60 1060 450', seq: 1, parts: ['d1', 'd2', 'g1', 'g2'], hit: namenHit, fig: namenFig,
+  { t: 'Ausblick: Jedes Dreieck hat zwei Namen', vb: '0 60 1060 450', seq: 1, parts: ['d1', 'd2', 'g1', 'g2'], hit: namenHit, fig: namenFig,
     txt: () => done() ? 'Ein Name sagt etwas über die Seiten, der andere über die Winkel.' : 'Ein Satteldach und ein Geodreieck. Welche Dreiecksarten erkennst du?' },
-  { t: 'Das merken wir uns', vb: MVB, fig: merk }
+  { t: 'Ausblick: Dreiecksarten', vb: MVB, fig: merkArten }
 ];
 
 
@@ -475,6 +552,8 @@ function render() {
     $('extras').innerHTML = (st.btns || []).map((b, i) => `<button data-b="${i}">${b.l}</button>`).join('');
     $('cnt').textContent = `${step + 1} / ${STEPS.length}`;
   }
+  // weiter: eigene Aufschrift für den Weiter-Knopf, etwa vor dem Ausblick
+  $('next').textContent = st.weiter || 'Weiter ›';
   $('prev').disabled = step === 0 && !(shown && sub > 0) && !(st.seq && opened.size);
   $('next').disabled = step === STEPS.length - 1 && !((st.rv || st.seq) && !done(st));
   const bs = $('extras').children || [];
