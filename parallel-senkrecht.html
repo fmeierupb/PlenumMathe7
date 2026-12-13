@@ -43,6 +43,7 @@ footer{flex-wrap:wrap;row-gap:8px}
 #extras:empty{display:none}
 body.ohnetxt #txt{display:none}
 body.ohneeq #eq{display:none}
+body.ziehbar{touch-action:none}
 #info{margin:0 auto;font-weight:700;font-size:clamp(18px,2.4vw,28px);white-space:nowrap;font-variant-numeric:tabular-nums}
 #info:empty{display:none}
 /* Folien mit eng: Die Zeichnung reicht von der Überschrift bis zur Knopfleiste. Text und Schritte liegen unten darüber.
@@ -507,9 +508,9 @@ function globusNach() {
   };
   requestAnimationFrame(bild);
 }
-// Mit dem Finger drehen: waagerecht um die Erdachse, senkrecht kippen. Antippen ohne Ziehen stellt die Kugel zurück.
+// Mit dem Finger drehen: waagerecht um die Erdachse, senkrecht kippen. Das geht überall auf der Folie außer auf den Knöpfen.
+// Antippen ohne Ziehen stellt die Kugel zurück.
 function globusAn(p) {
-  if (dist(p, P(EMX, EMY)) > ER + 12) return false;
   gLauf++; gAnim = false; gZug = { start: p, alt: p, weit: false };
 }
 function globusZug(w, p) {
@@ -594,7 +595,7 @@ const STEPS = [
   { t: 'Eine Figur zeichnen', seq: 1, parts: ['A', 'B', 'C', 'D', 'ver', 'name'], enter: () => { miss = null; }, open: () => { miss = null; }, hit: viereckHit, tap: viereckTap, fig: viereck,
     txt: () => vis('name') ? 'Die Figur ist ein Rechteck.' : vis('ver') ? 'Wie heißt diese Figur?' : alle4() ? 'Welche Figur entsteht, wenn wir die Punkte verbinden?' : 'Trage die Punkte ein.',
     eq: () => VR.map(pk).join(' &nbsp;&nbsp; ') },
-  { t: 'Breite und Länge auf der Erdkugel', vb: '0 0 1110 660', rv: 5, ohneEq: true, info: globusKoord, enter: () => { gNeu = true; }, after: globusNach, down: globusAn, drag: globusZug, up: globusAb, fig: globus, txt: () => GT[sub] },
+  { t: 'Breite und Länge auf der Erdkugel', vb: '0 0 1110 660', rv: 5, ohneEq: true, info: globusKoord, enter: () => { gNeu = true; }, after: globusNach, ueberall: true, down: globusAn, drag: globusZug, up: globusAb, fig: globus, txt: () => GT[sub] },
   { t: 'Wo sind wir gerade?', vb: '-175 -78 1333 686', rv: 3, fig: () => schulkarte(sub), eq: () => ORT[sub] },
   { t: 'Das merken wir uns', vb: '0 0 1060 650', fig: merk }
 ];
@@ -646,7 +647,7 @@ function engVb(st) {
 }
 function render() {
   const st = STEPS[step];
-  if (shownStep !== step) { document.body.classList.toggle('eng', !!st.eng); document.body.classList.toggle('ohnetxt', !st.txt); document.body.classList.toggle('ohneeq', !!st.ohneEq); reserve(st); }
+  if (shownStep !== step) { document.body.classList.toggle('eng', !!st.eng); document.body.classList.toggle('ohnetxt', !st.txt); document.body.classList.toggle('ohneeq', !!st.ohneEq); document.body.classList.toggle('ziehbar', !!st.ueberall); reserve(st); }
   $('fig').setAttribute('viewBox', (typeof st.vb === 'function' ? st.vb() : st.vb) || '0 0 800 520');
   // Beim Folienwechsel das Bild ganz leeren und neu aufbauen lassen. Safari auf dem iPad lässt sonst Reste der vorigen Folie stehen.
   if (shownStep !== step) { const g = $('fig'); g.innerHTML = ''; g.style.display = 'none'; void g.offsetHeight; g.style.display = ''; }
@@ -745,6 +746,21 @@ fig.addEventListener('pointermove', e => {
   if (down && st.drag) { const p = svgPt(e); st.drag(dirOf(ctr(st), p), p); render(); } });
 const up = () => { if (pend) { flip(pend.k); pend = null; return render(); } if (down) { down = false; const st = STEPS[step]; if (st.up) { st.up(); render(); } } };
 fig.addEventListener('pointerup', up); fig.addEventListener('pointercancel', () => { pend = null; up(); });
+// Folien mit ueberall: Ziehen wird auf der ganzen Seite erkannt, nicht nur im Bild. Knöpfe und Links bleiben, was sie sind.
+let aussen = null;
+document.addEventListener('pointerdown', e => {
+  const st = STEPS[step];
+  if (!st.ueberall || !st.drag || e.target.closest('#fig, button, a')) return;
+  const p = svgPt(e);
+  if (st.down && st.down(p) === false) return;
+  down = true; aussen = e.pointerId; st.drag(dirOf(ctr(st), p), p); render(); e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!down || aussen !== e.pointerId || e.target.closest('#fig')) return;   // über dem Bild zieht dessen eigener Zuhörer weiter
+  const st = STEPS[step], p = svgPt(e); st.drag(dirOf(ctr(st), p), p); render();
+});
+const aussenAb = e => { if (aussen === e.pointerId) { aussen = null; up(); } };
+document.addEventListener('pointerup', aussenAb); document.addEventListener('pointercancel', aussenAb);
 if (typeof onGo === 'function') onGo();
 if (STEPS[0].enter) STEPS[0].enter();
 render();
