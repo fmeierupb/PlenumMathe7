@@ -55,6 +55,8 @@ body.eng footer{grid-row:5;position:relative;z-index:1;margin-top:0;padding-top:
 /* Handy hochkant: Zusatzknöpfe in eine eigene Zeile, Zurück nur als Pfeil. Was trotzdem nicht passt, bricht um, statt aus dem Bild zu rutschen. */
 @media (max-width:700px){#extras{order:9;flex-basis:100%;margin:0}#next{margin-left:auto}footer{gap:8px}button,#menu{padding:10px 12px}#cnt{min-width:0}}
 @media (max-width:420px){#prev .lbl{display:none}}
+/* Breite, niedrige Bildschirme wie 16:9: Überschrift, Text und Rechenzeilen richten sich nach der Höhe. So bleibt die Zeichnung groß genug für 24 px Schrift. */
+@media (min-aspect-ratio:3/2) and (min-width:701px){body{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}h1{font-size:clamp(26px,4.8vh,52px)}#txt{font-size:clamp(24px,3.6vh,32px)}#eq{font-size:clamp(24px,4vh,44px)}footer{margin-top:6px}button,#menu{padding:8px 16px}}
 svg .ln{stroke:var(--fg);stroke-width:5;stroke-linecap:round;fill:none}
 svg .thin{stroke:var(--fg);stroke-width:3;stroke-linecap:round;fill:none}
 svg .da{stroke:var(--mut);stroke-width:3;stroke-dasharray:12 9;fill:none}
@@ -142,13 +144,13 @@ svg .scr{fill:var(--c1);opacity:.12}
 svg .geo{fill:var(--c1);opacity:.07;stroke:none}
 svg .geoL{stroke:var(--c1);stroke-width:2;fill:none;opacity:.7}
 svg .tick{stroke:var(--c1);stroke-width:1.6;opacity:.8}
-svg .tk{fill:var(--c1);font:600 18px system-ui,sans-serif;opacity:.9}
-svg .tki{fill:var(--mut);font:600 16px system-ui,sans-serif}
+svg .tk{fill:var(--c1);font:600 20.5px system-ui,sans-serif;opacity:.9}
+svg .tki{fill:var(--mut);font:600 20.5px system-ui,sans-serif}
 svg .tkb{fill:var(--c1);font:800 26px system-ui,sans-serif}
 svg .tkr{fill:#d81e1e;font:800 26px system-ui,sans-serif}
 svg .tkn{fill:var(--fg);font:800 26px system-ui,sans-serif}
 svg .gh{stroke:var(--c1);stroke-width:1.4;opacity:.45}
-svg .tkc{fill:var(--c1);font:600 16px system-ui,sans-serif;opacity:.85}
+svg .tkc{fill:var(--c1);font:600 20.5px system-ui,sans-serif;opacity:.85}
 svg .house{fill:var(--mut);opacity:.2}
 svg .roof{fill:#b5533c;opacity:.28}
 svg .karo{stroke:var(--mut);stroke-width:1;opacity:.45}
