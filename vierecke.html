@@ -345,7 +345,7 @@ function umfangFig(k) {
 }
 const UT = [kf('c1', '5 cm'), kf('c2', '3 cm'), kf('c1', '5 cm'), kf('c2', '3 cm')];
 const UTX = ['Eine Ameise läuft einmal außen um das Rechteck. Wie weit läuft sie?', '', '', '', '', 'Der Umfang u ist die Länge aller Seiten zusammen.', 'Kürzer: zweimal die Länge und zweimal die Breite.', 'Die Länge heißt a, die Breite b. So gilt die Formel für jedes Rechteck.'];
-// Schritte: 1 ein Quadrat mit 1 cm², 2 eine Reihe, 3 alle Reihen, 4 Rechnung, 5 Ergebnis
+// Schritte: 1 ein Quadrat mit 1 cm², 2 eine Reihe, 3 alle Reihen, 4 Rechnung, 5 Ergebnis, 6 Formel mit a und b
 function flaecheFig(k) {
   let s = karo() + poly(RE, 'vf');
   const q = (i, j, c) => `<rect class="${c}" x="${RX + i * RU}" y="${RY + (RB - 1 - j) * RU}" width="${RU}" height="${RU}"/>`;
@@ -354,9 +354,11 @@ function flaecheFig(k) {
   s += poly(RE, 'ln');
   if (k >= 1) s += text(P(RX + RU / 2, RY + (RB - 0.5) * RU), '1 cm²', 'tm');
   if (k >= 4) s += seg(RE[0], RE[1], 'g1') + seg(RE[1], RE[2], 'g2');
+  // Schritt 6: Die Seiten bekommen ihre Buchstaben, wie beim Umfang.
+  if (k >= 6) return s + text(P(400, 392), 'a = 5 cm', 'tx f1') + textA(P(668, 210), 'b = 3 cm', 'tx f2', 'start');
   return s + text(P(400, 392), '5 cm', k >= 4 ? 'tx f1' : 'tx') + text(P(708, 210), '3 cm', k >= 4 ? 'tx f2' : 'tx');
 }
-const FTX = ['Wie viele Quadrate mit 1 cm Seitenlänge passen in das Rechteck?', 'Ein Quadrat mit 1 cm Seitenlänge hat den Flächeninhalt 1 cm².', 'In eine Reihe passen 5 Quadrate.', 'Es gibt 3 Reihen. Zusammen sind es 15 Quadrate.', 'Flächeninhalt A: Länge mal Breite', 'Flächeninhalt A: Länge mal Breite'];
+const FTX = ['Wie viele Quadrate mit 1 cm Seitenlänge passen in das Rechteck?', 'Ein Quadrat mit 1 cm Seitenlänge hat den Flächeninhalt 1 cm².', 'In eine Reihe passen 5 Quadrate.', 'Es gibt 3 Reihen. Zusammen sind es 15 Quadrate.', 'Flächeninhalt A: Länge mal Breite', 'Flächeninhalt A: Länge mal Breite', 'Die Länge heißt a, die Breite b. So gilt die Formel für jedes Rechteck.'];
 
 // ---------- Einheiten umrechnen ----------
 // Gebogener Pfeil von p nach q mit Spitze. h: Bogenhöhe, positiv nach oben.
@@ -419,12 +421,12 @@ function merk() {
 const STEPS = [
   { t: 'Quadrat, Rechteck, Parallelogramm', vb: '0 0 1060 570', seq: 1, parts: [...TN, ...TZ.flat()], chunks: [TN, ...TZ], hit: tabHit, fig: tabFig,
     txt: 'Welche Eigenschaften haben die Vierecke?' },
-  { t: 'Der Umfang', vb: '0 0 800 420', rv: 6, fig: () => umfangFig(sub),
+  { t: 'Der Umfang', vb: '0 0 800 420', rv: 7, fig: () => umfangFig(sub),
     txt: () => UTX[sub] || UTX[0],
     eq: () => zeilen([sub >= 1 && 'u = ' + UT.slice(0, Math.min(sub, 4)).join(' + '), sub >= 5 && 'u = 16 cm', sub >= 6 && `u = 2 · ${UT[0]} + 2 · ${UT[1]} = 16 cm`, sub >= 7 && `u = 2 · ${kf('c1', 'a')} + 2 · ${kf('c2', 'b')}`]) },
-  { t: 'Der Flächeninhalt', vb: '0 0 800 420', rv: 5, fig: () => flaecheFig(sub),
+  { t: 'Der Flächeninhalt', vb: '0 0 800 420', rv: 6, fig: () => flaecheFig(sub),
     txt: () => FTX[sub],
-    eq: () => zeilen([sub >= 4 && `A = ${kf('c1', '5 cm')} · ${kf('c2', '3 cm')}`, sub >= 5 && 'A = 15 cm²']) },
+    eq: () => zeilen([sub >= 4 && `A = ${kf('c1', '5 cm')} · ${kf('c2', '3 cm')}`, sub >= 5 && 'A = 15 cm²', sub >= 6 && `A = ${kf('c1', 'a')} · ${kf('c2', 'b')}`]) },
   { t: 'Längen umrechnen', vb: '0 40 1060 440', seq: 1, parts: ['mal', 'durch', 'b0', 'b1', 'b2'], hit: laengenHit, fig: laengenFig,
     txt: () => vis('mal') && vis('durch') ? 'Zur kleineren Einheit wird malgenommen, zur größeren geteilt.' : 'Wie rechnet man Längen in eine andere Einheit um?' },
   { t: 'Flächen umrechnen', vb: '0 10 1060 470', seq: 1, parts: ['seite', 'gitter', 'gl', 'mal', 'durch', 'f0', 'f1', 'f2'], hit: flaechenHit, fig: flaechenFig,
