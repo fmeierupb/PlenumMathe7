@@ -145,7 +145,6 @@ svg .geo{fill:var(--c1);opacity:.07;stroke:none}
 svg .geoL{stroke:var(--c1);stroke-width:2;fill:none;opacity:.7}
 svg .lupebg{fill:var(--bg)}
 svg .luperand{fill:none;stroke:var(--fg);stroke-width:4}
-svg .lupeklein{fill:none;stroke:var(--fg);stroke-width:3}
 svg .tick{stroke:var(--c1);stroke-width:1.6;opacity:.8}
 svg .tk{fill:var(--c1);font:600 20.5px system-ui,sans-serif;opacity:.9}
 svg .tki{fill:var(--mut);font:600 20.5px system-ui,sans-serif}
@@ -371,11 +370,12 @@ function messFig(k) {
   return k >= 5 ? s + lupe(s) : s;
 }
 // Lupe auf die Skala zwischen zwei Zahlen: dieselbe Zeichnung, vergrößert und rund ausgeschnitten.
-const LM = P(78, 116), LR = 110, LZ = 1.7;
+const LM = P(78, 116), LR = 110, LZ = 1.5;
 function lupe(inhalt) {
-  // Der kleine Kreis zeigt genau die Stelle, die in der Lupe zu sehen ist. Die Linie verbindet beide Kreise.
-  const q = pol((GRo - 0.85) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM), kr = LR / LZ;
-  return `<circle class="lupeklein" cx="${f(q.x)}" cy="${f(q.y)}" r="${f(kr)}"/>` + seg(r, pol(kr, w + 180, q), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
+  // q ist die Stelle in der Mitte der Lupe: das Ende des längeren Strichs zwischen 120 und 130. Genau dort endet die Linie.
+  const q = pol((GRo - 0.45) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM);
+  // Die Linie hört kurz vor q auf, am Strich selbst, damit sie die 120 nicht berührt.
+  return seg(r, pol((GRo - 0.3) * GU, MW - 5, GV), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
     + `<g clip-path="url(#lupe)"><g transform="translate(${f(LM.x - LZ * q.x)} ${f(LM.y - LZ * q.y)}) scale(${LZ})">${inhalt}</g></g><circle class="luperand" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`;
 }
 const MT = ['Wie groß ist der Winkel α?', 'Leg das Geodreieck an: Nullpunkt auf den Scheitelpunkt, Zeichenkante auf einen Schenkel.',
@@ -433,7 +433,7 @@ function merk() {
 const STEPS = [
   { t: 'Teile eines Winkels', seq: 1, parts: ['scheitel', 'schenkel', 'bogen'], c: LS, enter: () => { lw = 110; }, hit: laptopHit, drag: laptopDrag, fig: laptopFig,
     txt: () => done() ? 'Jeder Winkel hat einen Scheitelpunkt, zwei Schenkel und einen Winkelbogen.' : 'Klappst du einen Laptop auf, entsteht ein Winkel α. Wie heißen seine Teile?',
-    eq: () => done() ? `${kg('c1', 'α')} = ${kz('c1', lw)}` : '' },
+    eq: () => `${kg('c1', 'α')} = ${kz('c1', lw)}` },
   { t: 'Winkelarten', vb: '0 40 800 365', seq: 1, parts: ['k0', 'k1', 'k2', 'k3'], hit: kindsHit, fig: kindsFig,
     txt: () => done() ? 'Die Grenzen sind 90° und 180°.' : 'Wie heißen diese Winkelarten?' },
   { t: 'Winkel messen', vb: '-34 0 868 430', rv: 5, fig: () => messFig(sub), txt: () => MT[sub],
