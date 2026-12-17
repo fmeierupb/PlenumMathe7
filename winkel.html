@@ -145,6 +145,7 @@ svg .geo{fill:var(--c1);opacity:.07;stroke:none}
 svg .geoL{stroke:var(--c1);stroke-width:2;fill:none;opacity:.7}
 svg .lupebg{fill:var(--bg)}
 svg .luperand{fill:none;stroke:var(--fg);stroke-width:4}
+svg .lupeklein{fill:none;stroke:var(--fg);stroke-width:3}
 svg .tick{stroke:var(--c1);stroke-width:1.6;opacity:.8}
 svg .tk{fill:var(--c1);font:600 20.5px system-ui,sans-serif;opacity:.9}
 svg .tki{fill:var(--mut);font:600 20.5px system-ui,sans-serif}
@@ -294,7 +295,7 @@ const mfarbe = (c, v) => `<tspan style="fill:var(--${c})">${v}</tspan>`;
 const mbox = () => `<rect class="merkbox" x="14" y="12" width="1032" height="626" rx="16"/>`;
 
 // ---------- Laptop: Fachbegriffe ----------
-// Aus Plenum 8, Wiederholung. Ziehen am Bildschirm klappt den Laptop in Zehnerschritten weiter auf.
+// Aus Plenum 8, Wiederholung. Ziehen am Bildschirm klappt den Laptop stufenlos auf, in Schritten von 1°.
 let lw = 110;
 const LS = P(300, 390);
 function laptopFig() {
@@ -313,7 +314,7 @@ function laptopHit(p) {
   if (dSeg(p, LS, pol(340, 0, LS)) < 35 || dSeg(p, LS, pol(280, lw, LS)) < 35) return 'schenkel';
   return null;
 }
-const laptopDrag = w => { lw = clamp(Math.round(w / 10) * 10, 40, 170); };
+const laptopDrag = w => { lw = clamp(Math.round(w), 40, 170); };
 
 // ---------- Winkelarten ----------
 // Die Arten aus dem Buch (S. 61 Nr. 7 und Nr. 9 d): spitz, recht, stumpf, gestreckt.
@@ -364,15 +365,17 @@ function messFig(k) {
   let s = '';
   if (k >= 1) s += geoTri(GV, GU, k >= 3 ? { at: MW, good: k >= 4 ? 'in' : undefined } : {});
   s += wedge(GV, MW, 180, 56, 'c1', k ? '' : 'α', 'tx f1') + arc(GV, MW, 180, 56) + ray(GV, 180, 330) + ray(GV, MW, 120);
-  if (k >= 2) s += seg(pol(120, MW, GV), pol(315, MW, GV), 'da');
+  // Die Verlängerung ist an den beiden Zahlen unterbrochen, damit sie nicht durch die Zahlen läuft.
+  if (k >= 2) s += seg(pol(120, MW, GV), pol((GRo - 1.6) * GU - 21, MW, GV), 'da') + seg(pol((GRo - 0.72) * GU + 21, MW, GV), pol(315, MW, GV), 'da');
   s += dot(GV, 7);
   return k >= 5 ? s + lupe(s) : s;
 }
 // Lupe auf die Skala zwischen zwei Zahlen: dieselbe Zeichnung, vergrößert und rund ausgeschnitten.
 const LM = P(78, 116), LR = 110, LZ = 1.7;
 function lupe(inhalt) {
-  const q = pol((GRo - 0.85) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM);
-  return seg(r, pol(GRo * GU + 4, MW - 5, GV), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
+  // Der kleine Kreis zeigt genau die Stelle, die in der Lupe zu sehen ist. Die Linie verbindet beide Kreise.
+  const q = pol((GRo - 0.85) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM), kr = LR / LZ;
+  return `<circle class="lupeklein" cx="${f(q.x)}" cy="${f(q.y)}" r="${f(kr)}"/>` + seg(r, pol(kr, w + 180, q), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
     + `<g clip-path="url(#lupe)"><g transform="translate(${f(LM.x - LZ * q.x)} ${f(LM.y - LZ * q.y)}) scale(${LZ})">${inhalt}</g></g><circle class="luperand" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`;
 }
 const MT = ['Wie groß ist der Winkel α?', 'Leg das Geodreieck an: Nullpunkt auf den Scheitelpunkt, Zeichenkante auf einen Schenkel.',
@@ -418,11 +421,13 @@ const checkHit = p => p.y > 60 && p.y < 500 ? KK[(p.x < 400 ? 0 : 1) + (p.y < 26
 
 // ---------- Merkkasten ----------
 function merk() {
-  const n = (y, nr, s) => mt(44, y, nr, 42, 700) + mt(108, y, s, 42);
-  const z = (y, fo, be) => mt(108, y, fo, 42, 700) + mt(292, y, '–', 40) + mt(340, y, be, 42);
-  return mbox() + n(84, '1.', 'Nullpunkt auf den Scheitelpunkt legen') + n(178, '2.', 'Zeichenkante auf einen Schenkel legen')
-    + n(272, '3.', 'Die Skala nehmen, die an diesem Schenkel') + n(332, '', 'bei 0° beginnt')
-    + mt(44, 438, 'Kontrolle', 42, 700) + z(508, 'spitz', 'kleiner als 90°') + z(578, 'stumpf', 'zwischen 90° und 180°');
+  // Zwei Überschriften sagen, wofür die Zeilen darunter da sind: erst das Vorgehen, dann die Kontrolle.
+  const n = (y, nr, s) => mt(44, y, nr, 40, 700) + mt(108, y, s, 40);
+  const z = (y, fo, be) => mt(108, y, fo, 40, 700) + mt(456, y, '–', 38) + mt(504, y, be, 40);
+  return mbox() + mt(44, 66, 'Winkel messen und zeichnen', 42, 700)
+    + n(142, '1.', 'Nullpunkt auf den Scheitelpunkt legen') + n(212, '2.', 'Zeichenkante auf einen Schenkel legen')
+    + n(282, '3.', 'Die Skala nehmen, die an diesem Schenkel') + n(336, '', 'bei 0° beginnt')
+    + mt(44, 444, 'Kontrolle: Passt die Gradzahl zum Winkel?', 42, 700) + z(520, 'spitzer Winkel', 'kleiner als 90°') + z(590, 'stumpfer Winkel', 'zwischen 90° und 180°');
 }
 
 const STEPS = [
