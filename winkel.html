@@ -365,17 +365,17 @@ function messFig(k) {
   if (k >= 1) s += geoTri(GV, GU, k >= 3 ? { at: MW, good: k >= 4 ? 'in' : undefined } : {});
   s += wedge(GV, MW, 180, 56, 'c1', k ? '' : 'α', 'tx f1') + arc(GV, MW, 180, 56) + ray(GV, 180, 330) + ray(GV, MW, 120);
   // Die Verlängerung ist an den beiden Zahlen unterbrochen, damit sie nicht durch die Zahlen läuft.
-  if (k >= 2) s += seg(pol(120, MW, GV), pol((GRo - 1.6) * GU - 21, MW, GV), 'da') + seg(pol((GRo - 0.72) * GU + 21, MW, GV), pol(315, MW, GV), 'da');
+  if (k >= 2) s += seg(pol(120, MW, GV), pol((GRo - 1.6) * GU - 21, MW, GV), 'da') + seg(pol((GRo - 0.72) * GU + 21, MW, GV), pol(290, MW, GV), 'da');
   s += dot(GV, 7);
   return k >= 5 ? s + lupe(s) : s;
 }
 // Lupe auf die Skala zwischen zwei Zahlen: dieselbe Zeichnung, vergrößert und rund ausgeschnitten.
-const LM = P(78, 116), LR = 110, LZ = 1.5;
+const LM = P(72, 132), LR = 130, LZ = 1.4;
 function lupe(inhalt) {
-  // q ist die Stelle in der Mitte der Lupe: das Ende des längeren Strichs zwischen 120 und 130. Genau dort endet die Linie.
-  const q = pol((GRo - 0.45) * GU, MW - 5, GV), w = dirOf(LM, q), r = pol(LR, w, LM);
-  // Die Linie hört kurz vor q auf, am Strich selbst, damit sie die 120 nicht berührt.
-  return seg(r, pol((GRo - 0.3) * GU, MW - 5, GV), 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
+  // q ist die Stelle, an der der verlängerte Schenkel die Skala kreuzt, also dort, wo abgelesen wird.
+  // q liegt genau in der Mitte der Lupe, und die Linie endet genau in q.
+  const q = pol((GRo - 0.2) * GU, MW, GV), w = dirOf(LM, q), r = pol(LR, w, LM);
+  return seg(r, q, 'thin') + `<clipPath id="lupe"><circle cx="${LM.x}" cy="${LM.y}" r="${LR}"/></clipPath><circle class="lupebg" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`
     + `<g clip-path="url(#lupe)"><g transform="translate(${f(LM.x - LZ * q.x)} ${f(LM.y - LZ * q.y)}) scale(${LZ})">${inhalt}</g></g><circle class="luperand" cx="${LM.x}" cy="${LM.y}" r="${LR}"/>`;
 }
 const MT = ['Wie groß ist der Winkel α?', 'Leg das Geodreieck an: Nullpunkt auf den Scheitelpunkt, Zeichenkante auf einen Schenkel.',
@@ -436,7 +436,7 @@ const STEPS = [
     eq: () => `${kg('c1', 'α')} = ${kz('c1', lw)}` },
   { t: 'Winkelarten', vb: '0 40 800 365', seq: 1, parts: ['k0', 'k1', 'k2', 'k3'], hit: kindsHit, fig: kindsFig,
     txt: () => done() ? 'Die Grenzen sind 90° und 180°.' : 'Wie heißen diese Winkelarten?' },
-  { t: 'Winkel messen', vb: '-34 0 868 430', rv: 5, fig: () => messFig(sub), txt: () => MT[sub],
+  { t: 'Winkel messen', vb: '-60 0 894 430', rv: 5, fig: () => messFig(sub), txt: () => MT[sub],
     eq: () => sub >= 4 ? `${kg('c1', 'α')} = ${kz('c1', MA)}, denn der Winkel ist spitz.` : '' },
   { t: 'Welche Skala?', seq: 1, parts: KK, hit: checkHit, fig: checkFig,
     txt: () => done() ? 'Ein spitzer Winkel muss spitz aussehen, ein stumpfer stumpf. Sonst war es die falsche Skala.' : 'Zu jeder Aufgabe gibt es zwei Zeichnungen. Welche stimmt?',
