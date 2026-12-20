@@ -367,21 +367,39 @@ function geoTri(c, u, o = {}) {
   }
   return s + circ(c, 5, 'geoL');
 }
-// α = 50°, β = 60°, γ = 70°. Bei 34 Bildpunkten pro cm sind die Seiten 7,5 cm, 6,1 cm und 6,9 cm lang.
-// Die Größen von β und γ bleiben offen, die Schüler sollen die Winkelsumme selbst entdecken.
-const WU = 34, WA = P(285, 402), WB = P(540, 402), WC = pol(255 * Math.sin(rad(60)) / Math.sin(rad(70)), 50, WA);
+// Das Geodreieck liegt fest wie in der Winkel-Stunde, groß und mit allen Zahlen. Das Dreieck, also das Heft,
+// wird darunter verschoben und gedreht, bis die Ecke am Nullpunkt und eine Seite an der Zeichenkante liegt.
+// α = 50°, β = 60°, γ = 70°. Bei 47 Bildpunkten pro cm: c = 7,5 cm, a = 6,1 cm, b = 6,9 cm.
+const WU = 47, WV = P(400, 385), WSC = 7.5 * WU, WSA = WSC * Math.sin(rad(50)) / Math.sin(rad(70)), WSB = WSC * Math.sin(rad(60)) / Math.sin(rad(70));
+// Lage des Dreiecks je Schritt. e: Ecke am Nullpunkt, w: Richtung des zweiten Schenkels, von bis: Winkelfeld, good: richtige Skala.
+const WLAGE = [null,
+  { A: WV, B: pol(WSC, 0, WV), C: pol(WSB, 50, WV), e: 'A', z: 'C', w: 50, von: 0, bis: 50, good: 'out' },
+  { B: WV, A: pol(WSC, 180, WV), C: pol(WSA, 120, WV), e: 'B', z: 'C', w: 120, von: 120, bis: 180, good: 'in' },
+  // Gedreht, nicht gespiegelt: A, B, C laufen weiter gegen den Uhrzeigersinn.
+  { C: WV, A: pol(WSB, 0, WV), B: pol(WSA, 70, WV), e: 'C', z: 'B', w: 70, von: 0, bis: 70, good: 'out' }];
+const WF = { A: ['c1', 'tx f1', 'α', '50°'], B: ['c2', 'tx f2', 'β', '60°'], C: ['c3', 'tx f3', 'γ', '70°'] };
 function dmessFig(k) {
-  let s = inner(WA, WB, WC, 46, 'c1', 'α', 'tx f1', 78) + inner(WB, WA, WC, 46, 'c2', 'β', 'tx f2', 78) + inner(WC, WA, WB, 46, 'c3', 'γ', 'tx f3', 78);
-  // Die Zahl steht neben der Seite, damit sie die Linie nicht verdeckt. Der Punkt markiert die Stelle auf der Skala.
-  if (k === 1) s += geoTri(WA, WU, { leer: true }) + text(pol((GRo - 0.8) * WU, 59.5, WA), '50', 'tx f1') + dot(pol(GRo * WU, 50, WA), 7, 'mk');
-  if (k === 2) s += geoTri(WB, WU, { leer: true });
-  // Für γ liegt die Zeichenkante auf der Seite von C nach A, das Geodreieck ist gedreht.
-  if (k === 3) s += `<g transform="rotate(-230 ${f(WC.x)} ${f(WC.y)})">${geoTri(WC, WU, { leer: true })}</g>`;
-  return s + poly([WA, WB, WC]) + text(P(WA.x + 20, WA.y + 32), 'A') + text(P(WB.x + 6, WB.y + 32), 'B') + text(P(WC.x - 26, WC.y - 24), 'C');
+  const m = k >= 1 && k <= 3, L = WLAGE[m ? k : 1], E = { A: L.A, B: L.B, C: L.C }, mit = P((E.A.x + E.B.x + E.C.x) / 3, (E.A.y + E.B.y + E.C.y) / 3);
+  let s = m ? geoTri(WV, WU, { at: L.w, good: L.good }) : '';
+  // Winkelfelder: an der Ecke am Nullpunkt ohne Buchstaben, weil dort die Zahlen des Geodreiecks stehen.
+  ['A', 'B', 'C'].forEach((n, i) => {
+    const o = ['A', 'B', 'C'].filter(x => x !== n), [cl, tc, name, wert] = WF[n];
+    if (m && n === L.e) s += wedge(WV, L.von, L.bis, 56, cl) + arc(WV, L.von, L.bis, 56);
+    // Solange das Geodreieck anliegt, bleiben die anderen Winkelfelder ohne Buchstaben, sonst stehen sie auf den Skalenzahlen.
+    else s += inner(E[n], E[o[0]], E[o[1]], 50, cl, m ? '' : k >= 4 ? wert : name, tc, 92);
+  });
+  // Seiten. Der Schenkel, an dem abgelesen wird, ist an den beiden Zahlen unterbrochen, damit er sie nicht verdeckt.
+  if (m) {
+    const r1 = (GRo - 1.6) * WU - 21, r2 = (GRo - 0.72) * WU + 21, dritte = ['A', 'B', 'C'].find(x => x !== L.e && x !== L.z);
+    s += seg(WV, pol(r1, L.w, WV)) + seg(pol(r2, L.w, WV), E[L.z]) + seg(WV, E[dritte]) + seg(E[dritte], E[L.z]) + dot(WV, 7);
+  } else s += poly([E.A, E.B, E.C]);
+  // Buchstaben der Ecken: an der Zeichenkante darunter, sonst nach außen.
+  ['A', 'B', 'C'].forEach(n => { const v = E[n]; s += text(Math.abs(v.y - WV.y) < 1 ? P(v.x, v.y + 30) : weg(v, mit, 30), n); });
+  return s;
 }
 const WT = ['Wie misst man die drei Winkel in einem Dreieck?', 'Nullpunkt auf A, Zeichenkante auf eine Seite. Die andere Seite zeigt α.',
-  'Für β wandert der Nullpunkt auf B. Achte auf die richtige Skala.', 'Für γ drehst du das Geodreieck oder dein Heft. Der Nullpunkt liegt auf C.',
-  'Zum Schluss addierst du die drei Winkelgrößen.'];
+  'Für β liegt der Nullpunkt auf B. Achte auf die richtige Skala.', 'Für γ drehst du das Heft, bis eine Seite an der Zeichenkante liegt.',
+  'Addiere die drei Winkelgrößen. Was kommt heraus?'];
 
 // ---------- Dreiecksarten ----------
 // Dreieck aus Grundseite L und den Winkeln an A und B
@@ -466,7 +484,7 @@ function merk() {
   return mbox() + z(118, 'A, B, C', 'Eckpunkte', 'gegen den Uhrzeigersinn') + z(325, 'a, b, c', 'Seiten', 'a liegt gegenüber von A')
     + z(532, `${mfarbe('c1', 'α')}, ${mfarbe('c2', 'β')}, ${mfarbe('c3', 'γ')}`, 'Winkel', `${mfarbe('c1', 'α')} liegt bei A`);
 }
-// Merkkasten zum Ausblick
+// Merkkasten zu den Dreiecksarten
 function merkArten() {
   const h = (y, s) => mt(44, y, s, 36, 700);
   const z = (y, w, be) => mt(84, y, w, 38, 700) + mt(414, y, '–', 36) + mt(462, y, be, 38);
@@ -481,17 +499,18 @@ const STEPS = [
   { t: 'Finde die Fehler', vb: '0 30 800 430', seq: 1, parts: ['seiten', 'winkel'], hit: fehlerHit, fig: fehlerFig,
     txt: () => done() ? 'Die Seiten a und b waren vertauscht, die Winkel β und γ auch.' : 'Dieses Dreieck ist falsch beschriftet. Wo stecken die Fehler?',
     eq: () => zl([vis('seiten') && ['a', 'liegt gegenüber von A'], vis('winkel') && [G(1), 'liegt bei B']]) },
-  { t: 'Winkel im Dreieck messen', vb: '0 0 825 445', rv: 4, fig: () => dmessFig(sub), txt: () => WT[sub],
-    eq: () => zeilen([sub >= 1 && join([`${G(0)} = ${kz('c1', 50)}`, sub >= 2 && `${G(1)} = ?`, sub >= 3 && `${G(2)} = ?`]), sub >= 4 && `${G(0)} + ${G(1)} + ${G(2)} = ?`]) },
-  // Der Pflichtteil endet mit dem Merkkasten. Die Dreiecksarten sind der Ausblick dahinter, sie stehen nicht im Arbeitsplan.
-  { t: 'Das merken wir uns', vb: MVB, weiter: 'Ausblick ›', fig: merk },
-  { t: 'Ausblick: Dreiecke nach ihren Winkeln', vb: '0 50 1060 450', seq: 1, parts: ['w0', 'w1', 'w2'], hit: winkelHit, fig: winkelFig,
+  { t: 'Winkel im Dreieck messen', vb: '0 0 800 430', rv: 4, fig: () => dmessFig(sub), txt: () => WT[sub],
+    eq: () => zeilen([sub >= 1 && join([`${G(0)} = ${kz('c1', 50)}`, sub >= 2 && `${G(1)} = ${kz('c2', 60)}`, sub >= 3 && `${G(2)} = ${kz('c3', 70)}`]),
+      sub >= 4 && `${G(0)} + ${G(1)} + ${G(2)} = ${kz('c1', 50)} + ${kz('c2', 60)} + ${kz('c3', 70)}`]) },
+  // Erster Teil: beschriften und messen, mit eigenem Merkkasten. Zweiter Teil: Dreiecksarten, ebenfalls mit Merkkasten.
+  { t: 'Das merken wir uns', vb: MVB, fig: merk },
+  { t: 'Dreiecke nach ihren Winkeln', vb: '0 50 1060 450', seq: 1, parts: ['w0', 'w1', 'w2'], hit: winkelHit, fig: winkelFig,
     txt: () => done() ? 'Nach den Winkeln gibt es drei Arten von Dreiecken.' : 'Vergleiche die Winkel. Was fällt auf?' },
-  { t: 'Ausblick: Dreiecke nach ihren Seiten', vb: '0 80 1060 450', seq: 1, parts: ['s0', 's1', 's2'], hit: seitenHit, fig: seitenFig,
+  { t: 'Dreiecke nach ihren Seiten', vb: '0 80 1060 450', seq: 1, parts: ['s0', 's1', 's2'], hit: seitenHit, fig: seitenFig,
     txt: () => done() ? 'Nach den Seiten gibt es drei Arten von Dreiecken.' : 'Vergleiche die Seitenlängen. Was fällt auf?' },
-  { t: 'Ausblick: Jedes Dreieck hat zwei Namen', vb: '0 60 1060 450', seq: 1, parts: ['d1', 'd2', 'g1', 'g2'], hit: namenHit, fig: namenFig,
+  { t: 'Jedes Dreieck hat zwei Namen', vb: '0 60 1060 450', seq: 1, parts: ['d1', 'd2', 'g1', 'g2'], hit: namenHit, fig: namenFig,
     txt: () => done() ? 'Ein Name sagt etwas über die Seiten, der andere über die Winkel.' : 'Ein Satteldach und ein Geodreieck. Welche Dreiecksarten erkennst du?' },
-  { t: 'Ausblick: Dreiecksarten', vb: MVB, fig: merkArten }
+  { t: 'Das merken wir uns', vb: MVB, fig: merkArten }
 ];
 
 
