@@ -369,60 +369,75 @@ function geoTri(c, u, o = {}) {
 }
 // Das Geodreieck liegt fest wie in der Winkel-Stunde, groß und mit allen Zahlen. Das Dreieck, also das Heft,
 // wird darunter verschoben und gedreht, bis die Ecke am Nullpunkt und eine Seite an der Zeichenkante liegt.
-// α = 50°, β = 60°, γ = 70°. Bei 47 Bildpunkten pro cm: c = 7,5 cm, a = 6,1 cm, b = 6,9 cm.
-const WU = 47, WV = P(400, 385), WSC = 7.5 * WU, WSA = WSC * Math.sin(rad(50)) / Math.sin(rad(70)), WSB = WSC * Math.sin(rad(60)) / Math.sin(rad(70));
-// Lage des Dreiecks je Schritt. e: Ecke am Nullpunkt, w: Richtung des zweiten Schenkels, von bis: Winkelfeld, good: richtige Skala.
-const WLAGE = [null,
-  { A: WV, B: pol(WSC, 0, WV), C: pol(WSB, 50, WV), e: 'A', z: 'C', w: 50, von: 0, bis: 50, good: 'out' },
-  { B: WV, A: pol(WSC, 180, WV), C: pol(WSA, 120, WV), e: 'B', z: 'C', w: 120, von: 120, bis: 180, good: 'in' },
-  // Gedreht, nicht gespiegelt: A, B, C laufen weiter gegen den Uhrzeigersinn.
-  { C: WV, A: pol(WSB, 0, WV), B: pol(WSA, 70, WV), e: 'C', z: 'B', w: 70, von: 0, bis: 70, good: 'out' }];
-const WF = { A: ['c1', 'tx f1', 'α'], B: ['c2', 'tx f2', 'β'], C: ['c3', 'tx f3', 'γ'] };
-// Im letzten Schritt ist das Dreieck frei: An jeder Ecke kann man ziehen, die drei Winkelgrößen laufen mit.
-// A und B bleiben auf der Grundlinie, C liegt darüber zwischen ihnen. Kein Winkel wird kleiner als 30°,
-// die Grundseite bleibt mindestens 340 lang und das Dreieck mindestens 170 hoch. So stoßen die Zahlen nicht aneinander.
-let DA, DB, DC, dGriff = null;
-const dNeu = () => { DA = P(WLAGE[1].A.x, WLAGE[1].A.y); DB = P(WLAGE[1].B.x, WLAGE[1].B.y); DC = P(WLAGE[1].C.x, WLAGE[1].C.y); dGriff = null; };
-// Winkelgrößen auf ganze Grad. γ ergibt sich aus den beiden anderen, damit die drei Zahlen zusammenpassen.
-const dWinkel = (a = DA, b = DB, c = DC) => { const al = Math.round(dirOf(a, c)), be = Math.round(180 - dirOf(b, c)); return [al, be, 180 - al - be]; };
+// Solange das Geodreieck anliegt, ist das Dreieck veränderbar: Man zieht an einer der beiden anderen Ecken
+// und liest den neuen Winkel an der Skala ab.
+const WU = 47, WV = P(400, 385), WSC = 7.5 * WU;
+// Das Dreieck steht als Grundseite c und zwei ganzzahlige Winkel α und β. γ ergibt sich daraus.
+// So passen die drei Gradzahlen in jedem Schritt zusammen. Start: α = 50°, β = 60°, γ = 70°, c = 7,5 cm.
+let dc = WSC, dal = 50, dbe = 60, dGriff = null;
+const dNeu = () => { dc = WSC; dal = 50; dbe = 60; dGriff = null; };
+const dForm = (c = dc, al = dal, be = dbe) => { const ga = 180 - al - be, k = c / Math.sin(rad(ga)); return { a: k * Math.sin(rad(al)), b: k * Math.sin(rad(be)), c, al, be, ga }; };
+// Lage in Schritt k. e: Ecke am Nullpunkt, kante: Ecke an der Zeichenkante, z: Ende des Schenkels, an dem abgelesen wird,
+// w: Richtung dieses Schenkels, von bis: Winkelfeld, good: richtige Skala. A, B, C laufen immer gegen den Uhrzeigersinn.
+function dLage(k, t = dForm()) {
+  if (k === 2) return { B: WV, A: pol(t.c, 180, WV), C: pol(t.a, 180 - t.be, WV), e: 'B', kante: 'A', z: 'C', w: 180 - t.be, von: 180 - t.be, bis: 180, good: 'in' };
+  if (k === 3) return { C: WV, A: pol(t.b, 0, WV), B: pol(t.a, t.ga, WV), e: 'C', kante: 'A', z: 'B', w: t.ga, von: 0, bis: t.ga, good: 'out' };
+  return { A: WV, B: pol(t.c, 0, WV), C: pol(t.b, t.al, WV), e: 'A', kante: 'B', z: 'C', w: t.al, von: 0, bis: t.al, good: 'out' };
+}
+// Erlaubte Dreiecke: kein Winkel unter 30°. Die Seiten a und b reichen in jeder Lage über die Skala hinaus (mindestens 5,9 cm),
+// alle Seiten bleiben im Bild, und die obere Ecke stößt in keiner Lage oben an.
+const dOk = t => Math.min(t.al, t.be, t.ga) >= 30 && t.a >= 275 && t.a <= 380 && t.b >= 275 && t.b <= 380 && t.c >= 200 && t.c <= 380
+  && t.b * Math.sin(rad(t.al)) <= 345 && t.a * Math.sin(rad(t.be)) <= 345 && t.a * Math.sin(rad(t.ga)) <= 345;
+// Winkel bei v zwischen den Richtungen nach p und nach q
+const dZwischen = (v, p, q) => { let d = Math.abs(dirOf(v, p) - dirOf(v, q)); return d > 180 ? 360 - d : d; };
 function dDown(p) {
-  dGriff = null; let best = 80;
-  [[DA, 'A'], [DB, 'B'], [DC, 'C']].forEach(([q, n]) => { const d = dist(p, q); if (d < best) { best = d; dGriff = n; } });
+  dGriff = null; if (sub < 1 || sub > 3) return false;
+  const L = dLage(sub); let best = 80;
+  [[L[L.z], 'z'], [L[L.kante], 'kante']].forEach(([q, n]) => { const d = dist(p, q); if (d < best) { best = d; dGriff = n; } });
   return !!dGriff;
 }
 function dDrag(w, p) {
-  const a = P(DA.x, DA.y), b = P(DB.x, DB.y), c = P(DC.x, DC.y);
-  if (dGriff === 'A') a.x = clamp(p.x, 40, b.x - 340);
-  if (dGriff === 'B') b.x = clamp(p.x, a.x + 340, 760);
-  if (dGriff === 'C') { c.x = clamp(p.x, 40, 760); c.y = clamp(p.y, 48, WV.y - 170); }
-  // Nur übernehmen, wenn C über der Grundseite zwischen A und B bleibt und kein Winkel zu klein wird.
-  if (c.x < a.x + 20 || c.x > b.x - 20 || Math.min(...dWinkel(a, b, c)) < 30) return;
-  DA = a; DB = b; DC = c;
+  const k = sub, L = dLage(k), t = dForm(), links = k === 2;
+  // Die Ecke an der Zeichenkante gleitet auf der Kante, das Schenkelende folgt dem Finger.
+  const le = dGriff === 'kante' ? clamp(links ? WV.x - p.x : p.x - WV.x, 200, 380) : (k === 3 ? t.b : t.c);
+  const kv = P(WV.x + (links ? -le : le), WV.y), zv = dGriff === 'z' ? p : L[L.z];
+  if (zv.y > WV.y - 20) return;
+  // Beide Winkel auf ganze Grad. Das Schenkelende rückt dabei auf seinem Strahl ein kleines Stück nach.
+  const w0 = Math.round(dZwischen(WV, kv, zv)), w1 = Math.round(dZwischen(kv, WV, zv));
+  let n;
+  if (k === 1) n = dForm(le, w0, w1);
+  else if (k === 2) n = dForm(le, w1, w0);
+  else { const be = 180 - w0 - w1; if (be < 1) return; n = dForm(le * Math.sin(rad(w0)) / Math.sin(rad(be)), w1, be); }
+  if (!dOk(n)) return;
+  dc = n.c; dal = n.al; dbe = n.be;
 }
-dNeu();
+const WF = { A: ['c1', 'tx f1', 'α'], B: ['c2', 'tx f2', 'β'], C: ['c3', 'tx f3', 'γ'] };
 function dmessFig(k) {
-  const m = k >= 1 && k <= 3, frei = k >= 4, L = WLAGE[m ? k : 1], E = frei ? { A: DA, B: DB, C: DC } : { A: L.A, B: L.B, C: L.C }, mit = P((E.A.x + E.B.x + E.C.x) / 3, (E.A.y + E.B.y + E.C.y) / 3);
-  const dw = dWinkel();
-  let s = m ? geoTri(WV, WU, { at: L.w, good: L.good }) : '';
+  const m = k >= 1 && k <= 3, t = dForm(), L = dLage(m ? k : 1, t), E = { A: L.A, B: L.B, C: L.C }, mit = P((E.A.x + E.B.x + E.C.x) / 3, (E.A.y + E.B.y + E.C.y) / 3);
+  const wert = { A: t.al, B: t.be, C: t.ga };
+  // Die farbigen Zahlen gibt es nur an den Zehnern, dazwischen wird an den Strichen abgelesen.
+  let s = m ? geoTri(WV, WU, L.w % 10 === 0 ? { at: L.w, good: L.good } : {}) : '';
   // Winkelfelder: an der Ecke am Nullpunkt ohne Buchstaben, weil dort die Zahlen des Geodreiecks stehen.
-  ['A', 'B', 'C'].forEach((n, i) => {
+  ['A', 'B', 'C'].forEach(n => {
     const o = ['A', 'B', 'C'].filter(x => x !== n), [cl, tc, name] = WF[n];
     if (m && n === L.e) s += wedge(WV, L.von, L.bis, 56, cl) + arc(WV, L.von, L.bis, 56);
-    // Solange das Geodreieck anliegt, bleiben die anderen Winkelfelder ohne Buchstaben, sonst stehen sie auf den Skalenzahlen.
-    else s += inner(E[n], E[o[0]], E[o[1]], 50, cl, m ? '' : frei ? dw[i] + '°' : name, tc, frei ? 150 : 92);
+    // Solange das Geodreieck anliegt, ist nur das gemessene Winkelfeld gefärbt. Die anderen lägen auf der Skala.
+    else if (!m) s += inner(E[n], E[o[0]], E[o[1]], 50, cl, k >= 4 ? wert[n] + '°' : name, tc, k >= 4 ? 150 : 92);
   });
-  // Seiten. Der Schenkel, an dem abgelesen wird, ist an den beiden Zahlen unterbrochen, damit er sie nicht verdeckt.
+  // Seiten. Der Schenkel, an dem abgelesen wird, ist an den beiden Zahlenreihen unterbrochen, damit er keine Zahl verdeckt.
   if (m) {
-    const r1 = (GRo - 1.6) * WU - 21, r2 = (GRo - 0.72) * WU + 21, dritte = ['A', 'B', 'C'].find(x => x !== L.e && x !== L.z);
-    s += seg(WV, pol(r1, L.w, WV)) + seg(pol(r2, L.w, WV), E[L.z]) + seg(WV, E[dritte]) + seg(E[dritte], E[L.z]) + dot(WV, 7);
-  } else s += poly([E.A, E.B, E.C]) + (frei ? dot(E.A, 8) + dot(E.B, 8) + dot(E.C, 8) : '');
+    const r1 = (GRo - 1.6) * WU - 21, r2 = (GRo - 0.72) * WU + 21;
+    s += seg(WV, pol(r1, L.w, WV)) + seg(pol(r2, L.w, WV), E[L.z]) + seg(WV, E[L.kante]) + seg(E[L.kante], E[L.z]);
+    // Punkte an den drei Ecken. An den beiden freien Ecken kann man ziehen.
+    s += dot(WV, 7) + dot(E[L.z], 9) + dot(E[L.kante], 9);
+  } else s += poly([E.A, E.B, E.C]);
   // Buchstaben der Ecken: an der Zeichenkante darunter, sonst nach außen.
   ['A', 'B', 'C'].forEach(n => { const v = E[n]; s += text(Math.abs(v.y - WV.y) < 1 ? P(v.x, v.y + 30) : weg(v, mit, 30), n); });
   return s;
 }
 const WT = ['Wie misst man die drei Winkel in einem Dreieck?', 'Nullpunkt auf A, Zeichenkante auf eine Seite. Die andere Seite zeigt α.',
   'Für β liegt der Nullpunkt auf B. Achte auf die richtige Skala.', 'Für γ drehst du das Heft, bis eine Seite an der Zeichenkante liegt.',
-  'Addiere die drei Winkelgrößen. Zieh dann an einer Ecke.'];
+  'Addiere die drei Winkelgrößen. Was kommt heraus?'];
 
 // ---------- Dreiecksarten ----------
 // Dreieck aus Grundseite L und den Winkeln an A und B
@@ -522,8 +537,8 @@ const STEPS = [
   { t: 'Finde die Fehler', vb: '0 30 800 430', seq: 1, parts: ['seiten', 'winkel'], hit: fehlerHit, fig: fehlerFig,
     txt: () => done() ? 'Die Seiten a und b waren vertauscht, die Winkel β und γ auch.' : 'Dieses Dreieck ist falsch beschriftet. Wo stecken die Fehler?',
     eq: () => zl([vis('seiten') && ['a', 'liegt gegenüber von A'], vis('winkel') && [G(1), 'liegt bei B']]) },
-  { t: 'Winkel im Dreieck messen', vb: '0 0 800 430', rv: 4, enter: dNeu, down: p => sub >= 4 && dDown(p), drag: dDrag, fig: () => dmessFig(sub), txt: () => WT[sub],
-    eq: () => { const w = sub >= 4 ? dWinkel() : [50, 60, 70];
+  { t: 'Winkel im Dreieck messen', vb: '0 0 800 430', rv: 4, enter: dNeu, down: dDown, drag: dDrag, fig: () => dmessFig(sub), txt: () => WT[sub],
+    eq: () => { const w = [dal, dbe, 180 - dal - dbe];
       return zeilen([sub >= 1 && join([`${G(0)} = ${kz('c1', w[0])}`, sub >= 2 && `${G(1)} = ${kz('c2', w[1])}`, sub >= 3 && `${G(2)} = ${kz('c3', w[2])}`]),
         sub >= 4 && `${G(0)} + ${G(1)} + ${G(2)} = ${kz('c1', w[0])} + ${kz('c2', w[1])} + ${kz('c3', w[2])}`]); } },
   // Erster Teil: beschriften und messen, mit eigenem Merkkasten. Zweiter Teil: Dreiecksarten, ebenfalls mit Merkkasten.
