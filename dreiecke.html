@@ -444,8 +444,6 @@ const WT = ['Wie misst man die drei Winkel in einem Dreieck?', 'Nullpunkt auf A,
 const dreieck = (x0, y0, L, al, be) => { const t = L * Math.sin(rad(be)) / Math.sin(rad(al + be)); return [P(x0, y0), P(x0 + L, y0), P(x0 + t * Math.cos(rad(al)), y0 - t * Math.sin(rad(al)))]; };
 // Name und zwei Zeilen Beschreibung unter einem Dreieck
 const unter = (x, y, [n, z1, z2]) => text(P(x, y), n, 'b28') + text(P(x, y + 40), z1, 't26') + text(P(x, y + 74), z2, 't26');
-// Kleiner Querstrich in der Mitte einer Seite: gleich lange Seiten
-const marke = (p, q) => { const m = mitte(p, q), w = dirOf(p, q); return seg(pol(13, w + 90, m), pol(13, w - 90, m), 'strich'); };
 
 // Nach Winkeln. [Ecken, Winkel bei A, B, C, Texte]. Alle Winkel in Zehnerschritten.
 const WD = [[dreieck(30, 330, 230, 60, 70), [60, 70, 50], ['spitzwinklig', 'alle Winkel', 'kleiner als 90°']],
@@ -479,7 +477,7 @@ function seitenFig() {
     // Seite a liegt gegenüber von A, also zwischen B und C. Entsprechend b und c.
     [0, 1, 2].forEach(j => {
       const p = E[(j + 1) % 3], q = E[(j + 2) % 3], g = auf && gl[j];
-      if (g) s += seg(p, q, 'g1') + marke(p, q);
+      if (g) s += seg(p, q, 'g1');
       s += text(weg(mitte(p, q), E[j], j === 2 ? 36 : 56), l[j], g ? 't26 f1' : 't26');
     });
     if (auf) s += unter((E[0].x + E[1].x) / 2, 415, tx);
@@ -498,7 +496,7 @@ function namenFig() {
   s += seg(P(80, 300), P(80, 400), 'thin') + seg(P(460, 300), P(460, 400), 'thin') + seg(P(20, 400), P(520, 400), 'thin');
   s += wedge(DL, 0, 30, 60, 'n', '30°', 't26') + wedge(DR, 150, 180, 60, 'n', '30°', 't26');
   s += wedge(DT, 210, 330, 50, vis('d2') ? 'c1' : 'n', '120°', vis('d2') ? 't26 f1' : 't26');
-  if (vis('d1')) s += seg(DL, DT, 'g1') + seg(DR, DT, 'g1') + marke(DL, DT) + marke(DR, DT) + text(P(270, 440), 'gleichschenklig', 'b28');
+  if (vis('d1')) s += seg(DL, DT, 'g1') + seg(DR, DT, 'g1') + text(P(270, 440), 'gleichschenklig', 'b28');
   if (vis('d2')) s += text(P(270, 480), 'stumpfwinklig', 'b28');
   // Geodreieck
   s += poly([GL, GRE, GT], 'geo') + poly([GL, GRE, GT], 'geoL') + arc(GM, 0, 180, 148, 'gha') + arc(GM, 0, 180, 94, 'gha');
@@ -506,7 +504,7 @@ function namenFig() {
   s += wedge(GL, 0, 45, 60, 'n', '45°', 't26') + wedge(GRE, 135, 180, 60, 'n', '45°', 't26');
   s += wedge(GT, 225, 315, 50, vis('g2') ? 'c1' : 'n', '90°', vis('g2') ? 't26 f1' : 't26');
   if (vis('g2')) s += rmark(GT, 225, 40) + text(P(790, 480), 'rechtwinklig', 'b28');
-  if (vis('g1')) s += seg(GL, GT, 'g1') + seg(GRE, GT, 'g1') + marke(GL, GT) + marke(GRE, GT) + text(P(790, 440), 'gleichschenklig', 'b28');
+  if (vis('g1')) s += seg(GL, GT, 'g1') + seg(GRE, GT, 'g1') + text(P(790, 440), 'gleichschenklig', 'b28');
   return s;
 }
 // Oben an der Spitze antippen: Name nach den Winkeln. Sonst: Name nach den Seiten.
